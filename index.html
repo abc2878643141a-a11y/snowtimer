@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>moice计时</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="moice计时">
+<meta name="theme-color" content="#1f4a43">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{--a:#1f4a43;--b:#3d6b6a;--c:#7d93a8;--ink:#f3f6f2;--surface:#1a1c1d;--surface2:#26292c;--muted:#9aa0a6;--danger:#b84242;--accent:#a9d3b8}
+html,body{height:100%;overflow:hidden;color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",system-ui,sans-serif;background:var(--a)}
+body{height:100dvh;background:linear-gradient(160deg,var(--a),var(--b),var(--c),var(--b),var(--a));background-size:300% 300%;animation:flow 24s ease-in-out infinite;user-select:none;-webkit-user-select:none}
+@keyframes flow{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){body{animation:none}}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+main{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 34px)}
+header{display:flex;gap:10px;align-items:flex-start}
+#quote{flex:1;text-align:left;font:14px/1.6 "Songti SC",Georgia,serif;opacity:.85}
+.ic{width:42px;height:42px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;flex:none}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic.on{background:#ffffff55}
+section{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.moon{width:64px;height:64px;stroke-width:.9;color:#f4e9bd;margin-bottom:8px}
+#time{font-size:min(23vw,120px);font-weight:200;font-variant-numeric:tabular-nums;line-height:1}
+#time.long{font-size:min(18vw,100px)}
+#task{padding:8px 18px;border-radius:99px;background:#ffffff18;font-size:15px;max-width:90%;overflow-wrap:anywhere}
+#modeHint{font-size:12px;opacity:.7;margin-top:-10px}
+nav{display:flex;justify-content:center;align-items:center;gap:34px}
+nav .ic{width:56px;height:56px}
+#play{width:76px;height:76px;background:#f3f6f2;color:#1f4a43}
+#play svg{width:30px;height:30px}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:86dvh;overflow:auto;background:#171a1cf7;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);z-index:10;box-shadow:0 -12px 40px #0008;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sheet.full{inset:0;max-height:none;border-radius:0;background:#0e1011;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 86px)}
+.sheet[hidden]{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.row.nowrap{flex-wrap:nowrap}
+h2{flex:1;font-size:17px;font-weight:600}
+.chip{padding:8px 14px;border-radius:99px;background:#ffffff18;font-size:14px;transition:background .15s,transform .1s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:#f3f6f2;color:#17302e;font-weight:500}
+.chip.danger{background:#b8424238;color:#ff9e9e}
+.chip.danger.armed{background:#c84343;color:#fff}
+input[type=text],input[type=date],input[type=number]{background:#ffffff18;border-radius:10px;padding:10px 12px;font-size:16px;color-scheme:dark;outline:none}
+input[type=text],input[type=date]{flex:1;min-width:0}
+input[type=text]:focus,input[type=number]:focus{background:#ffffff24;box-shadow:0 0 0 1.5px #ffffff55}
+input[type=range]{width:100%;accent-color:#f4e9bd}
+.stat{flex:1;font-size:12px;opacity:.85;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:400;font-variant-numeric:tabular-nums;margin-top:4px;letter-spacing:-.5px}
+.stat b small{display:inline;font-size:13px;font-weight:400;opacity:.75;margin-left:2px}
+.bar{margin:10px 0;font-size:13px;display:flex;align-items:center;gap:8px}
+.bar .lbl{flex:1;overflow-wrap:anywhere}
+.item{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #ffffff16;font-size:14px}
+.item div{flex:1;overflow-wrap:anywhere}
+small{display:block;opacity:.65;font-size:12px;line-height:1.55}
+.card{background:#1b1e20;border:1px solid #ffffff0d;border-radius:18px;padding:15px;margin:12px 0}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;font-weight:500;color:#e6eaee}
+.card-head .sub{font-weight:400;opacity:.65;font-size:12px;margin-left:2px}
+.card-head .arrows{margin-left:auto;display:flex;gap:4px}
+.arrow-btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:#e6eaee;font-size:16px;line-height:1}
+.arrow-btn:active{background:#ffffff25}
+.pie{display:block;width:min(48vw,190px);height:auto;margin:12px auto;stroke:none;fill:initial}
+.pie text{fill:#1c1c1e;font-size:11px;font-weight:500;text-anchor:middle}
+/* Bottom navigation bar (待办 left, 统计 center) */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;height:calc(62px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);background:#0d0e0ff2;border-top:1px solid #ffffff12;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.bottom-nav[hidden]{display:none}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;color:#8e949a;font-size:11px;font-weight:500;transition:color .15s}
+.bnav-btn svg{width:22px;height:22px;stroke-width:1.8}
+.bnav-btn.on{color:#f5f7f8}
+.bnav-btn.on svg{stroke-width:2.1}
+.bnav-spacer{pointer-events:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.todo{display:flex;align-items:center;gap:8px}.todo div{flex:1;overflow-wrap:anywhere;font-size:16px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;margin:14px 0;font-size:12px;color:#9aa0a6}
+.day{width:38px;height:38px;border-radius:50%;border:2px solid transparent;margin:auto;font-size:14px;color:#e6eaee;display:grid;place-items:center;transition:background .15s}
+.day.has{border-color:#8fa3bf}
+.day.sel{background:#f3f6f2;color:#111314;font-weight:600;border-color:#f3f6f2}
+.hour{display:grid;grid-template-columns:46px repeat(6,1fr);gap:8px;align-items:center;margin:10px 0;font-size:12px;color:#9aa0a6}
+.hour i{aspect-ratio:1;border-radius:50%;border:1.5px solid #ffffff26;max-width:36px;width:100%;justify-self:center;display:block}
+
+/* Hour Distribution Bar Chart */
+.hchart{display:flex;align-items:flex-end;gap:6px;height:140px;padding:24px 6px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hcol{flex:1;min-width:26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.hcol .val{font-size:10px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hcol .pillar{width:100%;max-width:24px;border-radius:6px 6px 2px 2px;min-height:4px;transition:height .25s ease}
+.hcol .hlbl{font-size:10px;opacity:.6;font-variant-numeric:tabular-nums}
+
+/* Home screen */
+#home{position:fixed;inset:0;z-index:5;overflow:auto;background:#0d0e0f;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 84px)}
+#home[hidden]{display:none}
+.home-list{position:relative;padding-bottom:24px}
+.big{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:98px;padding:18px 20px;border-radius:18px;margin:12px 0;text-align:left;color:#f5f7f8;transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease;touch-action:pan-y;-webkit-touch-callout:none}
+.big div{flex:1;min-width:0}
+.big .tname{font-size:19px;font-weight:500;overflow-wrap:anywhere;letter-spacing:.2px}
+.big small{margin-top:8px;opacity:.78;font-size:12px}
+.big b{font-weight:500;font-size:18px;text-align:right;flex:none}
+.big b small{margin-top:6px;font-weight:400;opacity:.85;font-size:12px}
+.big.holding{transform:scale(1.025);box-shadow:0 12px 30px #000a;z-index:3;filter:brightness(1.08)}
+.big.drag-placeholder{opacity:.22;transform:scale(.97);outline:1.5px dashed #ffffff55;outline-offset:-2px}
+.drag-ghost{position:fixed;left:0;top:0;margin:0!important;z-index:50;pointer-events:none;box-shadow:0 20px 46px #000d;transform:scale(1.035);opacity:.96;transition:none!important}
+.hint-bar{font-size:12px;opacity:.55;margin:2px 2px 10px}
+.num{width:68px;padding:8px;font-size:15px}
+
+/* Task Context Menu Overlay (from video 00:02) */
+.overlay{position:fixed;inset:0;z-index:30;background:#000a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .18s ease}
+.overlay[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.ctx-panel{width:100%;max-width:400px;background:#1e2022;border:1px solid #ffffff12;border-radius:24px;padding:14px;box-shadow:0 24px 60px #000b;animation:popIn .2s cubic-bezier(.2,.8,.2,1);max-height:88dvh;overflow:auto}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ctx-banner{position:relative;border-radius:16px;padding:18px 18px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ctx-banner-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ctx-title{font-size:21px;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.ctx-mode{font-size:12px;opacity:.8;margin-top:4px;color:#f0f4f8}
+.ctx-banner-actions{display:flex;justify-content:flex-end;gap:14px;margin-top:12px}
+.ctx-icon-btn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#fff;opacity:.92;padding:4px 8px;border-radius:10px;background:#00000033}
+.ctx-icon-btn:active{background:#00000055}
+.ctx-icon-btn svg{width:19px;height:19px}
+
+.ctx-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ctx-pill{height:44px;border-radius:22px;background:#2f3235;color:#f3f6f2;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,transform .1s}
+.ctx-pill:active{transform:scale(.97);background:#3a3e42}
+.ctx-pill.del{background:#a54242;color:#fff}
+.ctx-pill.del.armed{background:#d44646}
+
+.ctx-tile{height:58px;border-radius:16px;background:#2a2d30;color:#e6eaee;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;transition:background .15s}
+.ctx-tile:active{background:#35393d}
+.ctx-tile svg{width:20px;height:20px;opacity:.9}
+
+.ctx-section{background:#26292c;border-radius:16px;padding:14px 16px;margin-top:10px}
+.ctx-heat-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ctx-heat-title{font-size:14px;font-weight:500;color:#e6eaee;white-space:nowrap}
+.heat-dots{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end}
+.heat-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.heat-dot{width:22px;height:22px;border-radius:50%;background:#363a3e;border:1px solid #ffffff12;transition:transform .15s}
+.heat-lbl{font-size:10px;opacity:.55}
+
+.ctx-cum-title{font-size:13px;color:#aeb4ba;margin-bottom:8px}
+.ctx-cum-grid{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.ctx-cum-val{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;color:#f5f7f8}
+.ctx-cum-val small{display:inline;font-size:13px;opacity:.7;margin-left:3px;font-weight:400}
+
+/* Background picker inside context menu */
+.bg-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;padding:10px;background:#26292c;border-radius:14px}
+.bg-swatch{height:38px;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:transform .1s}
+.bg-swatch.on{border-color:#fff;transform:scale(1.06)}
+
+/* Edit Task Modal (from video 00:11) */
+.edit-panel{width:100%;max-width:400px;background:#222426;border:1px solid #ffffff14;border-radius:24px;padding:18px;box-shadow:0 24px 60px #000c;animation:popIn .2s cubic-bezier(.2,.8,.2,1)}
+.edit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.edit-head h3{font-size:18px;font-weight:600}
+.edit-head-btns{display:flex;gap:10px;align-items:center}
+.edit-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;color:#f3f6f2}
+.edit-ic.ok{background:#f3f6f2;color:#111314}
+.edit-input-label{font-size:12px;color:#9aa0a6;margin-bottom:6px;display:block}
+.edit-input{width:100%;background:transparent;border-bottom:1.5px solid #ffffff28;border-radius:0;padding:8px 2px;font-size:18px;color:#fff;outline:none;margin-bottom:16px}
+.edit-input:focus{border-color:#f3f6f2}
+.seg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.seg-btn{height:40px;border-radius:12px;background:#2e3134;color:#cfd4d9;font-size:14px;font-weight:500;display:grid;place-items:center;transition:background .15s,color .15s}
+.seg-btn.on{background:#4f5459;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30}
+.edit-extra{margin-top:12px;padding:12px;background:#1a1c1e;border-radius:14px;font-size:13px}
+.edit-extra .row{margin:6px 0 0}
+.edit-hint{font-size:12px;color:#9aa0a6;text-align:center;margin-top:10px;line-height:1.5}
+
+/* Toast */
+#toastMsg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%) translateY(20px);background:#222629f2;color:#f3f6f2;padding:10px 18px;border-radius:99px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 24px #0008;max-width:86vw;text-align:center}
+#toastMsg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Confirm Modal */
+.confirm-panel{width:100%;max-width:320px;background:#222426;border:1px solid #ffffff16;border-radius:20px;padding:20px;text-align:center;box-shadow:0 20px 50px #000c}
+.confirm-panel p{font-size:15px;line-height:1.55;margin-bottom:18px;color:#f0f3f6}
+.confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body>
+<div id="home"></div>
+<main>
+<header>
+<button class="ic" id="back" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="quote"></button>
+<button class="ic" id="theme" aria-label="切换背景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
+<button class="ic" id="noise" aria-label="白噪音"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
+<button class="ic" id="stats" aria-label="历史统计"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg></button>
+</header>
+<section>
+<svg class="moon" viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5z"/><path d="M17 3v5M14.5 5.5h5M21 10v2M20 11h2"/></svg>
+<div id="time">00:00</div>
+<button id="task"></button>
+<div id="modeHint"></div>
+</section>
+<nav>
+<button class="ic" id="reset" aria-label="重置"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M6 2v5h5"/></svg></button>
+<button class="ic" id="play" aria-label="开始或暂停"></button>
+<button class="ic" id="save" aria-label="结束并保存"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="#fff"/></svg></button>
+</nav>
+</main>
+<div class="sheet" id="sheet" hidden></div>
+<div class="overlay" id="ctxOverlay" hidden></div>
+<div class="overlay" id="editOverlay" hidden></div>
+<div class="overlay" id="confirmOverlay" hidden></div>
+<div id="bottomNav" class="bottom-nav">
+  <button class="bnav-btn on" data-nav="home" aria-label="待办">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>待办</span>
+  </button>
+  <button class="bnav-btn" data-nav="stats" aria-label="统计">
+    <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+    <span>统计</span>
+  </button>
+  <div class="bnav-spacer"></div>
+</div>
+<div id="toastMsg"></div>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('jt_'+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem('jt_'+k,JSON.stringify(v))}catch{toast('存储失败，请检查浏览器空间或隐私模式')}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const CARD_BGS=[
+  ['#1b1440','#0b0826'],
+  ['#6f8288','#4d6066'],
+  ['#5a7090','#2f405c'],
+  ['#3f6b57','#24443a'],
+  ['#7a5566','#4a3140'],
+  ['#5c4a3a','#2e231c'],
+  ['#385966','#1c2f36'],
+  ['#4e4376','#2b5876'],
+  ['#734b6d','#42275a'],
+  ['#2c3e50','#1a252f']
+];
+
+let tasks=load('tasks',[]),
+logs=load('logs',[]),
+meta=load('meta',{}),
+cur=load('cur',{task:tasks[0]||'自由专注',running:false,startTime:0,acc:0,first:0,segs:[]}),
+range='today',from='',to='',view='',armed='',off=0,edit='',calM=0,sel=new Date().setHours(0,0,0,0),
+dayOff=0,statsTask='',calTask='',calReturn='stats',
+ctxTask='',ctxShowBg=false,editDraft=null,
+base=load('base',{n:0,ms:0,days:0}),baseEdit=false;
+
+function getMeta(t,idx=0){
+  const m=meta[t]||{};
+  return {
+    bg: Number.isInteger(m.bg) ? m.bg : ((idx>=0?idx:Math.max(0,tasks.indexOf(t)))%CARD_BGS.length),
+    mode: m.mode || 'pomodoro',      // 'pomodoro' | 'goal' | 'habit'
+    timer: m.timer || 'up',          // 'down' | 'up' | 'none'
+    targetMin: Number.isFinite(m.targetMin) && m.targetMin>0 ? m.targetMin : 25,
+    goalMin: Number.isFinite(m.goalMin) && m.goalMin>0 ? m.goalMin : 60,
+    habitCount: Number.isFinite(m.habitCount) && m.habitCount>0 ? m.habitCount : 1
+  };
+}
+function bgGrad(i){const p=CARD_BGS[(i%CARD_BGS.length+CARD_BGS.length)%CARD_BGS.length];return `linear-gradient(125deg,${p[0]},${p[1]})`}
+function bgAccent(i){return CARD_BGS[(i%CARD_BGS.length+CARD_BGS.length)%CARD_BGS.length][0]}
+function timerLabel(m){
+  if(m.timer==='down')return `倒计时 ${m.targetMin}分钟`;
+  if(m.timer==='none')return '不计时';
+  return '正向计时';
+}
+function modeLabel(m){
+  if(m.mode==='goal')return '定目标';
+  if(m.mode==='habit')return '养习惯';
+  return '普通番茄钟';
+}
+
+// Toast & in-page confirm (never alert/confirm)
+let toastTimer=0;
+function toast(msg){
+  const el=$('#toastMsg');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function askConfirm(msg,okText,onOk,danger=false){
+  const ov=$('#confirmOverlay');
+  ov.innerHTML=`<div class="confirm-panel"><p>${esc(msg)}</p><div class="confirm-btns"><button class="ctx-pill" id="cfNo">取消</button><button class="ctx-pill ${danger?'del':''}" id="cfYes">${esc(okText)}</button></div></div>`;
+  ov.hidden=false;
+  $('#cfNo').onclick=()=>{ov.hidden=true};
+  $('#cfYes').onclick=()=>{ov.hidden=true;onOk()};
+  ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
+}
+
+// 按零点拆分，每天一条；同一次专注共用 g
+function split(task,segs,g){const days={};
+segs.forEach(([s,e])=>{while(s<e){const d=new Date(s),cut=Math.min(e,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),k=d.toDateString();
+const r=days[k]||={task,start:s,end:cut,dur:0,g,segs:[]};r.segs.push([s,cut]);r.end=cut;r.dur+=cut-s;s=cut}});
+return Object.values(days).filter(r=>r.dur>=1000).map((r,i)=>({id:i?g+'-'+i:g,...r}))}
+const count=l=>new Set(l.map(r=>r.g||r.id)).size;
+logs=logs.flatMap(r=>!r.g&&r.end-r.start-r.dur<2000&&new Date(r.start).toDateString()!==new Date(r.end).toDateString()?split(r.task,[[r.start,r.end]],r.id):[r]);store('logs',logs);
+
+const elapsed=()=>cur.acc+(cur.running?Math.max(0,Date.now()-cur.startTime):0);
+const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),p=n=>String(n).padStart(2,'0');return(s>=3600?p(s/3600|0)+':':'')+p(s/60%60|0)+':'+p(s%60)};
+const dur=ms=>{const s=Math.round(ms/1000);return s<60?s+'秒':s<3600?(s/60|0)+'分':(s/3600|0)+'时'+(s%3600/60|0)+'分'};
+const durHM=ms=>{const s=Math.round(ms/1000);if(s<60)return `<b>${s}<small>秒</small></b>`;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`<b>${h}<small>时</small>${m}<small>分</small></b>`:`<b>${m}<small>分</small></b>`};
+const durHMInline=ms=>{const s=Math.round(ms/1000);if(s<60)return `${s}<small>秒</small>`;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}<small>小时</small>${m}<small>分</small>`:`${m}<small>分钟</small>`};
+
+let countdownDoneFired=false;
+function playChime(){
+  try{
+    ac||=new(window.AudioContext||window.webkitAudioContext)();
+    ac.resume();
+    const now=ac.currentTime;
+    [523.25,659.25,783.99].forEach((freq,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0.001,now+i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.18,now+i*0.18+0.03);
+      g.gain.exponentialRampToValueAtTime(0.001,now+i*0.18+0.9);
+      o.connect(g).connect(ac.destination);
+      o.start(now+i*0.18);o.stop(now+i*0.18+0.95);
+    });
+  }catch{}
+}
+
+function tick(){
+  const m=getMeta(cur.task),el=elapsed(),e=$('#time');
+  let displayMs=el;
+  if(m.timer==='down'){
+    const targetMs=m.targetMin*60000;
+    displayMs=Math.max(0,targetMs-el);
+    if(cur.running&&el>=targetMs&&!countdownDoneFired){
+      countdownDoneFired=true;
+      playChime();
+      saveSession();
+      toast(`「${cur.task}」倒计时完成，已自动保存`);
+      return;
+    }
+  }
+  const t=clock(displayMs);
+  e.textContent=t;
+  e.classList.toggle('long',t.length>5);
+}
+
+function paint(){
+  tick();
+  const m=getMeta(cur.task);
+  $('#task').textContent=cur.task+' ▾';
+  $('#modeHint').textContent=m.timer==='down'?`倒计时 ${m.targetMin} 分钟`:m.timer==='none'?'不计时':'';
+  $('#play').innerHTML=cur.running?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
+}
+
+const persist=()=>{store('cur',cur);paint()};
+function pause(){
+  if(cur.running){
+    (cur.segs||=[]).push([cur.startTime,Date.now()]);
+    cur.acc=elapsed();
+    cur.running=false;
+    persist();
+  }
+}
+$('#play').onclick=()=>{
+  const m=getMeta(cur.task);
+  if(m.timer==='none'){recordCheckin(cur.task);return}
+  if(cur.running)return pause();
+  countdownDoneFired=false;
+  cur.first||=Date.now();
+  cur.startTime=Date.now();
+  cur.running=true;
+  persist();
+};
+const clear=()=>{countdownDoneFired=false;Object.assign(cur,{running:false,startTime:0,acc:0,first:0,segs:[]});persist()};
+$('#reset').onclick=()=>{
+  if(!elapsed())return clear();
+  askConfirm('放弃本次计时？不会保存记录。','放弃',clear,true);
+};
+function saveSession(){
+  const d=elapsed();if(d<1000){toast('计时不足 1 秒，未保存');return}
+  const segs=[...(cur.segs||[])];
+  if(cur.running)segs.push([cur.startTime,Date.now()]);
+  const lost=d-segs.reduce((n,[x,y])=>n+y-x,0);
+  if(lost>1000)segs.unshift([cur.first,cur.first+lost]);
+  logs.push(...split(cur.task,segs,Date.now()+'-'+Math.random().toString(36).slice(2,7)));
+  store('logs',logs);
+  clear();
+  openHome();
+  toast('已保存专注记录');
+}
+$('#save').onclick=saveSession;
+
+function recordCheckin(t){
+  const now=Date.now();
+  const id=now+'-'+Math.random().toString(36).slice(2,7);
+  logs.push({id,task:t,start:now,end:now+1000,dur:1000,g:id,segs:[[now,now+1000]],checkin:true});
+  store('logs',logs);
+  renderHome();
+  toast(`「${t}」已打卡 1 次`);
+}
+
+const quotes=['不积跬步，无以至千里。','Little by little, a little becomes a lot.','心静下来，时间就慢了。','Done is better than perfect.','日拱一卒，功不唐捐。','Stay with it a little longer.','种一棵树最好的时间是现在。'];
+let qi=Math.random()*quotes.length|0;
+function quote(){$('#quote').textContent=quotes[qi%quotes.length]}
+$('#quote').onclick=()=>{qi++;quote()};
+const themes=[['#1f4a43','#3d6b6a','#7d93a8'],['#1b2440','#3b4a73','#7c789c'],['#4a3440','#7a5560','#a9877a'],['#14332a','#2f5d45','#718f6a'],['#171b1f','#2a333a','#48565e']];
+let th=load('theme',0);
+function theme(){themes[th].forEach((c,i)=>document.documentElement.style.setProperty('--'+'abc'[i],c));$('meta[name=theme-color]').content=themes[th][0]}
+$('#theme').onclick=()=>{th=(th+1)%themes.length;store('theme',th);theme()};
+
+let ac,gain,nodes=[],kind='',vol=load('vol',.4);
+function stopNoise(){nodes.forEach(n=>{try{n.stop()}catch{}});nodes=[];kind='';$('#noise').classList.remove('on')}
+function noise(type){stopNoise();ac||=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+const n=ac.sampleRate*8,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let a=0,b=0,c=0;
+for(let i=0;i<n;i++){const w=Math.random()*2-1;
+if(type==='sea'){a=(a+.02*w)/1.02;d[i]=a*3}else{a=.99765*a+w*.099;b=.963*b+w*.2965;c=.57*c+w*1.0527;d[i]=(a+b+c+w*.1848)*.11}}
+const drift=d[n-1]-d[0];for(let i=0;i<n;i++)d[i]-=drift*i/n;
+const src=ac.createBufferSource(),f=ac.createBiquadFilter(),sw=ac.createGain();src.buffer=buf;src.loop=true;
+f.type=type==='rain'?'highpass':'lowpass';f.frequency.value=type==='rain'?500:type==='sea'?700:6000;
+gain=ac.createGain();gain.gain.value=vol;src.connect(f).connect(sw).connect(gain).connect(ac.destination);
+if(type==='sea'){sw.gain.value=.55;const l=ac.createOscillator(),la=ac.createGain();l.frequency.value=.11;la.gain.value=.45;l.connect(la).connect(sw.gain);l.start();nodes.push(l)}
+src.start();nodes.push(src);kind=type;$('#noise').classList.add('on')}
+
+const sheet=$('#sheet');
+
+function renderHome(){
+  const td=new Date().toDateString(),today=logs.filter(r=>new Date(r.start).toDateString()===td);
+  $('#home').innerHTML=`<div class="row"><h2>待办</h2><button class="chip" data-h="manage">添加 / 管理</button></div>
+  <small>累计专注 ${count(logs)+base.n} 次，${dur(logs.reduce((n,r)=>n+r.dur,0)+base.ms)}</small>
+  <div class="hint-bar">长按卡片松开打开菜单 · 长按拖动直接排序</div>`+
+  (elapsed()?`<button class="big" data-h="resume" style="background:#f3f6f2;color:#17302e"><div><div class="tname">${esc(cur.task)}</div><small>${cur.running?'正在计时':'已暂停'}</small></div><b>返回</b></button>`:'')+
+  `<div class="home-list" id="taskList">`+
+  (tasks.map((t,i)=>{
+    const m=getMeta(t,i);
+    const n=count(today.filter(r=>r.task===t));
+    const rightTxt=m.timer==='none'?'打卡':'开始';
+    return `<button class="big task-card" data-h="go" data-v="${esc(t)}" data-idx="${i}" style="background:${bgGrad(m.bg)}"><div><div class="tname">${esc(t)}</div><small>${timerLabel(m)}</small></div><b>${rightTxt}${n?`<small>今日已专注 ${n} 次</small>`:''}</b></button>`;
+  }).join('')||'<p class="item">还没有待办，点“添加 / 管理”新建一个。</p>')+
+  `</div>`;
+  bindCardGestures();
+}
+function openHome(){renderHome();$('#home').hidden=false;syncBottomNav()}
+$('#back').onclick=openHome;
+
+// ============================================================
+// Long-Press Gestures on Home Task Cards (Touch + Mouse):
+// - Tap (< 350ms): start timer (or check-in for 不计时)
+// - Long press (>= 350ms), hold still & release: open context menu
+// - Long press (>= 350ms), drag: floating-ghost drag-and-drop reorder
+// ============================================================
+let suppressClick=false;
+let activeGestureCleanup=null;
+function bindCardGestures(){
+  if(activeGestureCleanup){activeGestureCleanup();activeGestureCleanup=null}
+  const list=$('#taskList');
+  if(!list)return;
+  const homeEl=$('#home');
+  let timer=0,activeCard=null,taskName='',isTouch=false;
+  let startX=0,startY=0,lastY=0,grabOffsetY=0;
+  let holding=false,dragging=false,ghost=null,scrollRaf=0;
+
+  function stopAutoScroll(){
+    if(scrollRaf){cancelAnimationFrame(scrollRaf);scrollRaf=0}
+  }
+  function tickAutoScroll(){
+    if(!dragging){scrollRaf=0;return}
+    const r=homeEl.getBoundingClientRect();
+    const edge=72,speed=8;
+    if(lastY<r.top+edge && homeEl.scrollTop>0){
+      homeEl.scrollTop-=speed;
+      reorderAt(lastY);
+    }else if(lastY>r.bottom-edge && homeEl.scrollTop+homeEl.clientHeight<homeEl.scrollHeight){
+      homeEl.scrollTop+=speed;
+      reorderAt(lastY);
+    }
+    scrollRaf=requestAnimationFrame(tickAutoScroll);
+  }
+
+  function removeGhost(){
+    if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);
+    ghost=null;
+  }
+
+  function reorderAt(clientY){
+    if(!activeCard)return;
+    const siblings=[...list.querySelectorAll('.task-card')].filter(el=>el!==activeCard);
+    for(const sib of siblings){
+      const r=sib.getBoundingClientRect();
+      const mid=r.top+r.height/2;
+      const children=[...list.children];
+      const myIdx=children.indexOf(activeCard);
+      const sibIdx=children.indexOf(sib);
+      if(myIdx<sibIdx && clientY>mid){
+        list.insertBefore(sib,activeCard);
+        break;
+      }else if(myIdx>sibIdx && clientY<mid){
+        list.insertBefore(activeCard,sib);
+        break;
+      }
+    }
+  }
+
+  function beginDrag(card){
+    if(dragging)return;
+    dragging=true;
+    card.classList.remove('holding');
+    const r=card.getBoundingClientRect();
+    grabOffsetY=lastY-r.top;
+    ghost=card.cloneNode(true);
+    ghost.classList.remove('holding','drag-placeholder');
+    ghost.classList.add('drag-ghost');
+    ghost.style.width=r.width+'px';
+    ghost.style.height=r.height+'px';
+    ghost.style.left=r.left+'px';
+    ghost.style.top=(lastY-grabOffsetY)+'px';
+    document.body.appendChild(ghost);
+    card.classList.add('drag-placeholder');
+    homeEl.style.overflowY='hidden';
+    homeEl.style.touchAction='none';
+    if(!scrollRaf)scrollRaf=requestAnimationFrame(tickAutoScroll);
+  }
+
+  function updateMove(clientX,clientY,e){
+    if(!activeCard)return;
+    lastY=clientY;
+    const dist=Math.hypot(clientX-startX,clientY-startY);
+    if(!holding){
+      if(dist>10){
+        clearTimeout(timer);timer=0;
+        activeCard=null;
+      }
+      return;
+    }
+    if(e&&e.cancelable)e.preventDefault();
+    if(!dragging&&dist>8){
+      beginDrag(activeCard);
+    }
+    if(dragging&&ghost){
+      ghost.style.top=(clientY-grabOffsetY)+'px';
+      reorderAt(clientY);
+    }
+  }
+
+  function finish(cancelled){
+    clearTimeout(timer);timer=0;
+    stopAutoScroll();
+    if(!activeCard)return;
+    const card=activeCard;
+    const wasHolding=holding;
+    const wasDragging=dragging;
+    const name=taskName;
+
+    activeCard=null;holding=false;dragging=false;
+    card.classList.remove('holding','drag-placeholder');
+    card.style.touchAction='';
+    homeEl.style.overflowY='auto';
+    homeEl.style.touchAction='';
+    removeGhost();
+
+    if(wasHolding){
+      if(wasDragging){
+        const newOrder=[...list.querySelectorAll('.task-card')].map(el=>el.dataset.v);
+        if(newOrder.length===tasks.length && newOrder.join('\0')!==tasks.join('\0')){
+          tasks=newOrder;
+          store('tasks',tasks);
+          toast('已调整顺序');
+        }
+        renderHome();
+      }else if(!cancelled){
+        openCtxMenu(name);
+      }
+      setTimeout(()=>{suppressClick=false},120);
+    }
+  }
+
+  function start(card,clientX,clientY,touch){
+    finish(true);
+    activeCard=card;
+    taskName=card.dataset.v;
+    isTouch=touch;
+    startX=clientX;startY=clientY;lastY=clientY;
+    holding=false;dragging=false;suppressClick=false;
+
+    timer=setTimeout(()=>{
+      if(!activeCard)return;
+      holding=true;
+      suppressClick=true;
+      activeCard.classList.add('holding');
+      activeCard.style.touchAction='none';
+      homeEl.style.touchAction='none';
+      try{navigator.vibrate&&navigator.vibrate(15)}catch{}
+    },350);
+  }
+
+  const onContext=e=>{if(e.target.closest('.task-card'))e.preventDefault()};
+  const onTouchStart=e=>{
+    if(e.touches.length!==1)return;
+    const card=e.target.closest('.task-card');
+    if(!card)return;
+    start(card,e.touches[0].clientX,e.touches[0].clientY,true);
+  };
+  const onTouchMove=e=>{
+    if(!activeCard||!isTouch||!e.touches.length)return;
+    updateMove(e.touches[0].clientX,e.touches[0].clientY,e);
+  };
+  const onTouchEnd=()=>{if(activeCard&&isTouch)finish(false)};
+  const onTouchCancel=()=>{if(activeCard&&isTouch)finish(true)};
+
+  const onMouseDown=e=>{
+    if(e.button!==0)return;
+    const card=e.target.closest('.task-card');
+    if(!card)return;
+    start(card,e.clientX,e.clientY,false);
+  };
+  const onMouseMove=e=>{
+    if(!activeCard||isTouch)return;
+    updateMove(e.clientX,e.clientY,e);
+  };
+  const onMouseUp=()=>{if(activeCard&&!isTouch)finish(false)};
+
+  list.addEventListener('contextmenu',onContext);
+  list.addEventListener('touchstart',onTouchStart,{passive:true});
+  window.addEventListener('touchmove',onTouchMove,{passive:false});
+  window.addEventListener('touchend',onTouchEnd,{passive:true});
+  window.addEventListener('touchcancel',onTouchCancel,{passive:true});
+
+  list.addEventListener('mousedown',onMouseDown);
+  window.addEventListener('mousemove',onMouseMove);
+  window.addEventListener('mouseup',onMouseUp);
+
+  activeGestureCleanup=()=>{
+    clearTimeout(timer);stopAutoScroll();removeGhost();
+    list.removeEventListener('contextmenu',onContext);
+    list.removeEventListener('touchstart',onTouchStart);
+    window.removeEventListener('touchmove',onTouchMove);
+    window.removeEventListener('touchend',onTouchEnd);
+    window.removeEventListener('touchcancel',onTouchCancel);
+    list.removeEventListener('mousedown',onMouseDown);
+    window.removeEventListener('mousemove',onMouseMove);
+    window.removeEventListener('mouseup',onMouseUp);
+  };
+}
+
+$('#home').onclick=e=>{
+  if(suppressClick){e.preventDefault();return}
+  const b=e.target.closest('[data-h]');if(!b)return;
+  const{h,v}=b.dataset;
+  if(h==='manage'){edit='';armed='';return show('task')}
+  if(h==='stats'){armed='';off=0;dayOff=0;statsTask='';return show('stats')}
+  if(h==='go'){
+    const m=getMeta(v);
+    if(m.timer==='none'){recordCheckin(v);return}
+    if(v!==cur.task&&elapsed()){toast('请先保存或重置当前计时');return}
+    cur.task=v;
+    countdownDoneFired=false;
+    if(!cur.running)$('#play').onclick();else persist();
+  }
+  $('#home').hidden=true;syncBottomNav();
+};
+
+// ============================================================
+// Task Context Menu (shown on long-press release, video 00:02)
+// ============================================================
+function openCtxMenu(t){
+  ctxTask=t;ctxShowBg=false;armed='';
+  renderCtxMenu();
+  $('#ctxOverlay').hidden=false;
+}
+function closeCtxMenu(){
+  $('#ctxOverlay').hidden=true;
+  ctxShowBg=false;armed='';
+}
+
+function getWeekHeatmap(taskName){
+  const now=new Date();
+  const dow=(now.getDay()+6)%7; // 0=Mon..6=Sun
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow);
+  const labels=['一','二','三','四','五','六','日'];
+  const arr=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    const ds=d.toDateString();
+    const ms=logs.filter(r=>r.task===taskName&&new Date(r.start).toDateString()===ds).reduce((s,r)=>s+r.dur,0);
+    arr.push({lbl:labels[i],ms,isToday:ds===now.toDateString()});
+  }
+  return arr;
+}
+
+function renderCtxMenu(){
+  const t=ctxTask;if(!t)return;
+  const m=getMeta(t);
+  const tLogs=logs.filter(r=>r.task===t);
+  const tCount=count(tLogs);
+  const tMs=tLogs.reduce((s,r)=>s+r.dur,0);
+  const heat=getWeekHeatmap(t);
+  const maxHeat=Math.max(1,...heat.map(h=>h.ms));
+  const accent=bgAccent(m.bg);
+
+  $('#ctxOverlay').innerHTML=`
+  <div class="ctx-panel" role="dialog" aria-label="${esc(t)}菜单">
+    <div class="ctx-banner" style="background:${bgGrad(m.bg)}">
+      <div class="ctx-banner-top">
+        <div>
+          <div class="ctx-title">${esc(t)}</div>
+          <div class="ctx-mode">${modeLabel(m)} · ${timerLabel(m)}</div>
+        </div>
+      </div>
+      <div class="ctx-banner-actions">
+        <button class="ctx-icon-btn" data-ctx="bg">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>更换背景</span>
+        </button>
+      </div>
+    </div>
+    ${ctxShowBg?`<div class="bg-picker">${CARD_BGS.map((_,i)=>`<button class="bg-swatch ${m.bg===i?'on':''}" data-ctx="setbg" data-v="${i}" style="background:${bgGrad(i)}" aria-label="背景${i+1}"></button>`).join('')}</div>`:''}
+    <div class="ctx-row-2">
+      <button class="ctx-pill" data-ctx="edit">编辑</button>
+      <button class="ctx-pill del ${armed==='CTXD'+t?'armed':''}" data-ctx="del">${armed==='CTXD'+t?'确认删除':'删除'}</button>
+    </div>
+    <div class="ctx-row-2">
+      <button class="ctx-tile" data-ctx="hist">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>专注历史记录</span>
+      </button>
+      <button class="ctx-tile" data-ctx="stats">
+        <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>数据统计</span>
+      </button>
+    </div>
+    <div class="ctx-section">
+      <div class="ctx-heat-row">
+        <span class="ctx-heat-title">周热力图</span>
+        <div class="heat-dots">
+          ${heat.map(h=>{
+            const ratio=h.ms>0?Math.min(1,0.28+0.72*(h.ms/maxHeat)):0;
+            const style=h.ms>0?`background:${accent};opacity:${ratio.toFixed(2)};border-color:${accent}`:'';
+            return `<div class="heat-item" title="${h.lbl}：${h.ms?dur(h.ms):'无记录'}"><span class="heat-dot" style="${style}"></span><span class="heat-lbl" style="${h.isToday?'opacity:1;color:#fff':''}">${h.lbl}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="ctx-section">
+      <div class="ctx-cum-title">累计专注</div>
+      <div class="ctx-cum-grid">
+        <div class="ctx-cum-val">${tCount}<small>次</small></div>
+        <div class="ctx-cum-val">${durHMInline(tMs)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+$('#ctxOverlay').onclick=e=>{
+  if(e.target===$('#ctxOverlay')){closeCtxMenu();return}
+  const b=e.target.closest('[data-ctx]');if(!b)return;
+  const{ctx,v}=b.dataset;
+  if(ctx==='bg'){ctxShowBg=!ctxShowBg;renderCtxMenu();return}
+  if(ctx==='setbg'){
+    meta[ctxTask]={...getMeta(ctxTask),bg:+v};
+    store('meta',meta);
+    renderHome();
+    renderCtxMenu();
+    return;
+  }
+  if(ctx==='edit'){
+    const t=ctxTask;
+    closeCtxMenu();
+    openEditModal(t);
+    return;
+  }
+  if(ctx==='del'){
+    const t=ctxTask;
+    if(t===cur.task&&elapsed()){toast('这个待办正在计时，请先保存或重置');return}
+    if(armed==='CTXD'+t){
+      tasks=tasks.filter(x=>x!==t);
+      store('tasks',tasks);
+      if(cur.task===t){cur.task=tasks[0]||'自由专注';persist()}
+      armed='';
+      closeCtxMenu();
+      renderHome();
+      toast('已删除待办');
+    }else{
+      armed='CTXD'+t;
+      renderCtxMenu();
+    }
+    return;
+  }
+  if(ctx==='hist'){
+    calTask=ctxTask;calReturn='home';calM=0;armed='';sel=new Date().setHours(0,0,0,0);
+    closeCtxMenu();
+    show('cal');
+    return;
+  }
+  if(ctx==='stats'){
+    statsTask=ctxTask;range='today';off=0;dayOff=0;armed='';
+    closeCtxMenu();
+    show('stats');
+    return;
+  }
+};
+
+// ============================================================
+// Edit Task Modal (video 00:11)
+// ============================================================
+function openEditModal(t){
+  const m=getMeta(t);
+  editDraft={orig:t,name:t,mode:m.mode,timer:m.timer,targetMin:m.targetMin,goalMin:m.goalMin,habitCount:m.habitCount,bg:m.bg};
+  renderEditModal();
+  $('#editOverlay').hidden=false;
+  setTimeout(()=>{const inp=$('#editNameInp');if(inp){inp.focus();inp.select()}},60);
+}
+function closeEditModal(){
+  $('#editOverlay').hidden=true;
+  editDraft=null;
+}
+function renderEditModal(){
+  if(!editDraft)return;
+  const d=editDraft;
+  const hint=d.mode==='goal'?'设定累计目标时长，追踪完成进度。':d.mode==='habit'?'养成每日习惯，支持正向、倒计时或直接打卡。':'*适合倒计时以及正向计时，随时开始专注';
+  $('#editOverlay').innerHTML=`
+  <div class="edit-panel" role="dialog" aria-label="编辑待办">
+    <div class="edit-head">
+      <h3>编辑待办</h3>
+      <div class="edit-head-btns">
+        <button class="edit-ic ok" data-ed="save" aria-label="保存"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="2.4"/></svg></button>
+        <button class="edit-ic" data-ed="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <label class="edit-input-label" for="editNameInp">请输入待办名称</label>
+    <input class="edit-input" type="text" id="editNameInp" maxlength="30" value="${esc(d.name)}" placeholder="请输入待办名称">
+    <div class="seg-row">
+      <button class="seg-btn ${d.mode==='pomodoro'?'on':''}" data-ed="mode" data-v="pomodoro">普通番茄钟</button>
+      <button class="seg-btn ${d.mode==='goal'?'on':''}" data-ed="mode" data-v="goal">定目标</button>
+      <button class="seg-btn ${d.mode==='habit'?'on':''}" data-ed="mode" data-v="habit">养习惯</button>
+    </div>
+    <div class="seg-row">
+      <button class="seg-btn ${d.timer==='down'?'on':''}" data-ed="timer" data-v="down">倒计时</button>
+      <button class="seg-btn ${d.timer==='up'?'on':''}" data-ed="timer" data-v="up">正向计时</button>
+      <button class="seg-btn ${d.timer==='none'?'on':''}" data-ed="timer" data-v="none">不计时</button>
+    </div>
+    ${d.timer==='down'?`<div class="edit-extra">
+      <div>倒计时时长（分钟）</div>
+      <div class="row">
+        ${[15,25,45,60].map(n=>`<button class="chip ${d.targetMin===n?'on':''}" data-ed="tmin" data-v="${n}">${n}</button>`).join('')}
+        <input class="num" type="number" id="editTargetMin" min="1" max="360" value="${d.targetMin}" aria-label="自定义分钟">
+      </div>
+    </div>`:''}
+    ${d.mode==='goal'?`<div class="edit-extra">
+      <div class="row"><span>目标时长（分钟）</span><input class="num" type="number" id="editGoalMin" min="1" value="${d.goalMin}"></div>
+    </div>`:''}
+    ${d.mode==='habit'?`<div class="edit-extra">
+      <div class="row"><span>每日目标（次）</span><input class="num" type="number" id="editHabitCnt" min="1" value="${d.habitCount}"></div>
+    </div>`:''}
+    <div class="edit-hint">${hint}</div>
+  </div>`;
+}
+function saveEditDraft(){
+  if(!editDraft)return;
+  const inp=$('#editNameInp');
+  const newName=(inp?inp.value:editDraft.name).trim();
+  if(!newName){toast('请输入待办名称');return}
+  if(newName!==editDraft.orig && tasks.includes(newName)){toast('已经有同名待办');return}
+  const tm=$('#editTargetMin');
+  if(tm)editDraft.targetMin=Math.max(1,Math.min(360,Math.floor(+tm.value||25)));
+  const gm=$('#editGoalMin');
+  if(gm)editDraft.goalMin=Math.max(1,Math.floor(+gm.value||60));
+  const hc=$('#editHabitCnt');
+  if(hc)editDraft.habitCount=Math.max(1,Math.floor(+hc.value||1));
+
+  const oldName=editDraft.orig;
+  if(newName!==oldName){
+    tasks=tasks.map(x=>x===oldName?newName:x);
+    logs.forEach(r=>{if(r.task===oldName)r.task=newName});
+    if(cur.task===oldName){cur.task=newName;persist()}
+    delete meta[oldName];
+    store('tasks',tasks);
+    store('logs',logs);
+  }
+  meta[newName]={
+    bg:editDraft.bg,
+    mode:editDraft.mode,
+    timer:editDraft.timer,
+    targetMin:editDraft.targetMin,
+    goalMin:editDraft.goalMin,
+    habitCount:editDraft.habitCount
+  };
+  store('meta',meta);
+  if(cur.task===newName)paint();
+  closeEditModal();
+  renderHome();
+  toast('已保存待办设置');
+}
+$('#editOverlay').onclick=e=>{
+  if(e.target===$('#editOverlay')){closeEditModal();return}
+  const b=e.target.closest('[data-ed]');if(!b)return;
+  const inp=$('#editNameInp');if(inp)editDraft.name=inp.value;
+  const{ed,v}=b.dataset;
+  if(ed==='close')return closeEditModal();
+  if(ed==='save')return saveEditDraft();
+  if(ed==='mode'){editDraft.mode=v;renderEditModal()}
+  if(ed==='timer'){editDraft.timer=v;renderEditModal()}
+  if(ed==='tmin'){editDraft.targetMin=+v;renderEditModal()}
+};
+$('#editOverlay').onkeydown=e=>{if(e.key==='Enter')saveEditDraft()};
+
+// ============================================================
+// Sheet Views (task manage, noise, stats, calendar)
+// ============================================================
+const head=(t,extra='')=>`<div class="row"><h2>${t}</h2>${extra}<button class="chip" data-a="close">关闭</button></div>`;
+const chip=(a,v,label,on,cls='')=>`<button class="chip ${on?'on':''} ${cls}" data-a="${a}" data-v="${esc(v)}">${esc(label)}</button>`;
+
+function bounds(){
+  const n=new Date();
+  if(range==='today')n.setDate(n.getDate()+off);
+  if(range==='week')n.setDate(n.getDate()+off*7);
+  if(range==='month'){n.setDate(1);n.setMonth(n.getMonth()+off)}
+  const day=(y,m,d)=>new Date(y,m,d).getTime(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+  if(range==='today')return[day(y,m,d),day(y,m,d+1)];
+  if(range==='week'){const s=d-(n.getDay()+6)%7;return[day(y,m,s),day(y,m,s+7)]}
+  if(range==='month')return[day(y,m,1),day(y,m+1,1)];
+  const p=(v,x,add)=>{if(!v)return x;const[a,b,c]=v.split('-');return day(+a,b-1,+c+add)};
+  return[p(from,0,0),p(to,8.64e15,1)];
+}
+
+function buildHourChart(monthLogs,accent){
+  const byHour=Array(24).fill(0);
+  monthLogs.forEach(r=>{
+    const segs=Array.isArray(r.segs)?r.segs:[[r.start,r.start+r.dur]];
+    segs.forEach(([s,e])=>{
+      let p=s;
+      while(p<e){
+        const d=new Date(p);
+        const h=d.getHours();
+        const nextH=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h+1,0,0,0).getTime();
+        const cut=Math.min(e,nextH);
+        byHour[h]+=cut-p;
+        p=cut;
+      }
+    });
+  });
+  const entries=[];
+  for(let h=0;h<24;h++){if(byHour[h]>0)entries.push({h,ms:byHour[h]})}
+  if(!entries.length)return '<p style="text-align:center;opacity:.55;padding:18px 0;font-size:13px">本月暂无时段分布数据</p>';
+  const max=Math.max(...entries.map(x=>x.ms));
+  return `<div class="hchart">${entries.map(x=>{
+    const pct=Math.max(8,Math.round(x.ms/max*100));
+    const min=Math.max(1,Math.round(x.ms/60000));
+    return `<div class="hcol"><span class="val">${min}分</span><span class="pillar" style="height:${pct}%;background:${accent}"></span><span class="hlbl">${x.h}时</span></div>`;
+  }).join('')}</div>`;
+}
+
+function show(v){
+  renderHome();
+  view=v;
+  sheet.hidden=!v;
+  sheet.className='sheet'+(v==='stats'||v==='cal'?' full':'');
+  if(!v){if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}syncBottomNav();return;}
+
+  if(v==='task'){
+    sheet.innerHTML=head('待办')+`<div class="row"><input type="text" id="new" maxlength="30" placeholder="请输入待办名称"><button class="chip on" data-a="add">添加</button></div>`+
+    tasks.map(t=>edit===t
+      ?`<div class="card todo"><input type="text" id="ren" maxlength="30" value="${esc(t)}">${chip('ok',t,'保存')}${chip('edit','','取消')}</div>`
+      :`<div class="card todo"><div>${esc(t)}<small>${timerLabel(getMeta(t))}${t===cur.task?'，当前任务':''}</small></div>${chip('go',t,'开始',true)}${chip('editmodal',t,'编辑')}${chip('rm',t,armed==='T'+t?'确认':'删除',false,'danger'+(armed==='T'+t?' armed':''))}</div>`
+    ).join('');
+  }
+
+  if(v==='noise'){
+    sheet.innerHTML=head('白噪音')+`<div class="row">${[['','关闭'],['rain','雨声'],['pink','粉红噪音'],['sea','海浪']].map(([k,l])=>chip('noise',k,l,k===kind)).join('')}</div><label>音量<input type="range" id="vol" min="0" max="1" step=".01" value="${vol}"></label><small>iPhone 请关闭静音模式；锁屏后系统可能暂停声音，计时不受影响。</small>`;
+  }
+
+  if(v==='stats'){
+    const scoped=!!statsTask;
+    const scopeLogs=scoped?logs.filter(r=>r.task===statsTask):logs;
+    const useBase=!scoped;
+    const[s,e]=bounds();
+    const list=scopeLogs.filter(r=>r.start>=s&&r.start<e).sort((a,b)=>b.start-a.start);
+    const sum=l=>l.reduce((n,r)=>n+r.dur,0),total=sum(list),by={};
+    list.forEach(r=>by[r.task]=(by[r.task]||0)+r.dur);
+
+    const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+    const dayStr=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+    const stat=(l,x)=>`<div class="stat">${l}${x}</div>`;
+    const days=new Set(scopeLogs.map(r=>new Date(r.start).toDateString())).size;
+    const totalCount=count(scopeLogs)+(useBase?base.n:0);
+    const totalMs=sum(scopeLogs)+(useBase?base.ms:0);
+    const avgDays=days+(useBase?base.days:0);
+    const avgDisplay=(useBase&&base.ms&&!base.days)?'<b>—</b>':durHM(avgDays?totalMs/avgDays:0);
+
+    // 当日专注 (supports dayOff arrow shifting like video 00:04)
+    const dayRef=new Date();dayRef.setDate(dayRef.getDate()+dayOff);
+    const dayKey=dayRef.toDateString();
+    const dayList=scopeLogs.filter(r=>new Date(r.start).toDateString()===dayKey);
+
+    // Pie chart (real rAF clockwise sweep animation matching video)
+    const parts=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+    const col=i=>i<8?['#ee919e','#8ec5e8','#f4d58d','#a9d3b8','#c3aee8','#f2b184','#8fd6cf','#d8a9c9'][i]:`hsl(${i*67%360} 55% 75%)`;
+    const pie='';
+    const label=range==='custom'?'':range==='today'?dayStr(s):range==='month'?new Date(s).getFullYear()+'年'+(new Date(s).getMonth()+1)+'月':dayStr(s)+' 至 '+dayStr(e-1);
+
+    // Monthly hour distribution chart (video 00:04-00:05)
+    const monthNow=new Date();
+    const monthLogs=scopeLogs.filter(r=>{const d=new Date(r.start);return d.getFullYear()===monthNow.getFullYear()&&d.getMonth()===monthNow.getMonth()});
+    const chartAccent=scoped?bgAccent(getMeta(statsTask).bg):'#8ec5e8';
+
+    const titleText=scoped?`统计数据 - ${esc(statsTask)}`:'历史统计';
+    const switchChip=scoped?chip('allstats','','查看全部'):'';
+
+    sheet.innerHTML=`<div class="row nowrap"><button class="arrow-btn" data-a="close" aria-label="返回" style="width:36px;height:36px">‹</button><h2 style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${titleText}</h2>${switchChip}</div>`+
+    `<div class="card">
+      <div class="card-head">累计专注<span class="sub">${scopeLogs.length&&!(useBase&&base.ms)?'自 '+dayStr(Math.min(...scopeLogs.map(r=>r.start)))+' 起':''}</span></div>
+      <div class="row">${stat('次数',`<b>${totalCount}<small>次</small></b>`)}${stat('时长',durHM(totalMs))}${stat('日均时长',avgDisplay)}</div>`+
+      (!scoped?(baseEdit?`<div class="row" style="margin-top:12px">次数<input class="num" id="bn" type="number" min="0" value="${base.n||''}">天数<input class="num" id="bd" type="number" min="0" value="${base.days||''}">小时<input class="num" id="bh" type="number" min="0" value="${base.ms/36e5|0||''}">分钟<input class="num" id="bm" type="number" min="0" value="${Math.round(base.ms%36e5/6e4)||''}">${chip('bsave','','保存',true)}</div><small>填入旧应用的累计数。天数用于计算日均。</small>`:`<div style="margin-top:8px">${chip('bedit','','添加以往累计')}</div>`):'')+
+    `</div>`+
+    `<div class="card">
+      <div class="card-head">当日专注<span class="sub">${dayStr(dayRef.getTime())}</span><div class="arrows"><button class="arrow-btn" data-a="daymove" data-v="-1">‹</button><button class="arrow-btn" data-a="daymove" data-v="1">›</button></div></div>
+      <div class="row">${stat('次数',`<b>${count(dayList)}<small>次</small></b>`)}${stat('时长',durHM(sum(dayList)))}</div>
+    </div>`+
+    `<div class="card">
+      <div class="card-head">专注时长分布<span class="sub">${label}</span></div>
+      <div class="row">${[['today','日'],['week','周'],['month','月'],['custom','自定义']].map(([k,l])=>chip('range',k,l,k===range)).join('')}</div>`+
+      (range==='custom'?`<div class="row"><input type="date" id="from" value="${from}" aria-label="开始日期">至<input type="date" id="to" value="${to}" aria-label="结束日期"></div>`:`<div class="row">${chip('move',-1,'‹')}<h2 style="text-align:center;font-size:14px;font-weight:400">${label}</h2>${chip('move',1,'›')}</div>`)+
+      (total?`<svg class="pie" id="statsPie" viewBox="0 0 200 200" role="img" aria-label="各任务时长占比">${pie}</svg>`:'<p style="text-align:center;opacity:.55;padding:18px 0;font-size:13px">该时段暂无记录</p>')+
+      `<p style="text-align:center;margin:8px 0 12px;font-size:14px">总计 ${dur(total)}，${count(list)} 次</p>
+      <div style="text-align:center;margin-bottom:10px">${chip('cal','','查看专注记录',true)}</div>`+
+      parts.map(([t,d],i)=>`<div class="bar"><span class="dot" style="background:${col(i)}"></span><span class="lbl">${esc(t)}</span><span>${dur(d)} · ${Math.round(d/total*100)}%</span></div>`).join('')+
+    `</div>`+
+    `<div class="card">
+      <div class="card-head">本月专注时段分布<span class="sub">${monthNow.getFullYear()}年${monthNow.getMonth()+1}月</span></div>
+      ${buildHourChart(monthLogs,chartAccent)}
+    </div>`+
+    `<div class="card"><div class="card-head">记录明细<span class="sub">${list.length} 条</span></div>`+
+    (list.map(r=>`<div class="item"><div>${esc(r.task)}<small>${fmt(r.start)} 至 ${fmt(r.end)}</small></div><span>${r.checkin?'打卡':dur(r.dur)}</span>${chip('del',r.id,armed===r.id?'确认':'删除',false,'danger'+(armed===r.id?' armed':''))}</div>`).join('')||'<p class="item" style="opacity:.6">这段时间还没有记录。</p>')+
+    `</div>`+
+    (!scoped?`<div class="row">${chip('csv','','导出 CSV')}${chip('backup','','备份 JSON')}<label class="chip">恢复 JSON<input type="file" id="file" accept=".json,application/json" hidden></label></div><small>日均时长按有记录的天数计算。CSV 包含当前所选范围，JSON 备份包含全部数据。</small>`:'');
+    if(total)animatePie(parts,total,col);
+  }
+  syncBottomNav();
+
+  if(v==='cal'){
+    const scoped=!!calTask;
+    const calLogs=scoped?logs.filter(r=>r.task===calTask):logs;
+    const n=new Date(),first=new Date(n.getFullYear(),n.getMonth()+calM,1),y=first.getFullYear(),m=first.getMonth(),
+    has=new Set(calLogs.map(r=>new Date(r.start).toDateString())),lead=(first.getDay()+6)%7,size=new Date(y,m+1,0).getDate();
+    let cells='一二三四五六日'.split('').map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
+    for(let d=1;d<=size;d++){const t=new Date(y,m,d);cells+=`<button class="day ${has.has(t.toDateString())?'has':''} ${+t===sel?'sel':''}" data-a="sel" data-v="${+t}">${d}</button>`}
+    const list=calLogs.filter(r=>new Date(r.start).toDateString()===new Date(sel).toDateString()).sort((a,b)=>a.start-b.start),
+    hue=t=>['#b0a2ee','#ee919e','#8ec5e8','#f4d58d','#a9d3b8','#f2b184'][Math.max(0,tasks.indexOf(t))%6],
+    segs=list.flatMap(r=>(Array.isArray(r.segs)?r.segs:[[r.start,r.start+r.dur]]).map(([a,b])=>[a,b,r.task])),by={};
+    list.forEach(r=>by[r.task]=(by[r.task]||0)+r.dur);
+    let rows='';
+    if(segs.length){
+      const hr=t=>new Date(t).getHours(),lo=Math.min(...segs.map(x=>hr(x[0]))),hi=Math.max(...segs.map(x=>hr(x[1]-1)));
+      for(let h=lo;h<=hi;h++){
+        rows+=`<div class="hour"><span>${h}:00</span>`;
+        for(let k=0;k<6;k++){
+          const a=new Date(sel).setHours(h,k*10,0,0),used={};
+          segs.forEach(([x,y,t])=>{const o=Math.min(y,a+6e5)-Math.max(x,a);if(o>0)used[t]=(used[t]||0)+o});
+          const top=Object.entries(used).sort((p,q)=>q[1]-p[1])[0];
+          rows+=top&&top[1]>=6e4?`<i style="background:${hue(top[0])};border-color:${hue(top[0])}" title="${esc(top[0])}"></i>`:'<i></i>';
+        }
+        rows+='</div>';
+      }
+    }
+    const hm=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+    const title=scoped?`${y}年${m+1}月 · ${esc(calTask)}`:`${y}年${m+1}月`;
+    sheet.innerHTML=`<div class="row nowrap">${chip('calback','','‹ 返回')}<h2 style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${title}</h2>${chip('cm',-1,'上月')}${chip('cm',1,'下月')}</div>`+
+    `<div class="card"><div class="week">${cells}</div></div>`+
+    (Object.keys(by).length?`<div class="card">${Object.entries(by).map(([t,d])=>`<div class="bar"><span class="dot" style="background:${hue(t)}"></span><span class="lbl">${esc(t)}</span><span>${dur(d)}</span></div>`).join('')}${rows}</div>`:'')+
+    `<div class="card">`+(list.map(r=>`<div class="item"><div>${esc(r.task)}<small>${hm(r.start)} 至 ${hm(r.end)}</small></div><span>${r.checkin?'打卡':dur(r.dur)}</span>${chip('del',r.id,armed===r.id?'确认':'删除',false,'danger'+(armed===r.id?' armed':''))}</div>`).join('')||'<p class="item" style="border-top:0;opacity:.65">这一天没有专注记录。带圆圈的日期可以点开查看。</p>')+`</div>`;
+  }
+}
+
+let pieAnimRaf=0;
+function animatePie(parts,total,col){
+  if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}
+  const svg=$('#statsPie');
+  if(!svg||!total||!parts.length)return;
+  const pt=(a,r)=>(100+r*Math.cos(a)).toFixed(2)+' '+(100+r*Math.sin(a)).toFixed(2);
+  const start=performance.now();
+  const duration=680;
+  function frame(now){
+    const t=Math.min(1,(now-start)/duration);
+    // Ease-out cubic matching the smooth opening deceleration in the video
+    const ease=1-Math.pow(1-t,3);
+    const sweep=Math.max(0.001,ease);
+    let ang=-Math.PI/2;
+    let shapes='',texts='';
+    parts.forEach(([name,d],i)=>{
+      const f=d/total;
+      const sliceAng=f*2*Math.PI*sweep;
+      const a=ang;
+      const z=ang+sliceAng;
+      ang=z;
+      const isFull=(parts.length===1 && sweep>=0.999);
+      if(isFull){
+        shapes+=`<circle cx="100" cy="100" r="92" fill="${col(i)}"/>`;
+      }else if(sliceAng>0.001){
+        const large=sliceAng>Math.PI?1:0;
+        shapes+=`<path d="M100 100L${pt(a,92)}A92 92 0 ${large} 1 ${pt(z,92)}Z" fill="${col(i)}"/>`;
+      }
+      if(f>=0.08 && sweep>0.12){
+        // Label rides smoothly along the midpoint of the expanding wedge (exact video feel)
+        const mid=isFull?Math.PI/2:(a+z)/2;
+        const [x,y]=pt(mid,isFull?58:58).split(' ');
+        const lbl=name.length>6?name.slice(0,5)+'…':name;
+        texts+=`<text x="${x}" y="${y}" style="opacity:${Math.min(1,(sweep-0.12)*3).toFixed(2)}">${esc(lbl)}</text>`;
+        if(sweep>0.45){
+          texts+=`<text x="${x}" y="${(+y+13).toFixed(2)}" style="opacity:${Math.min(1,(sweep-0.45)*2.5).toFixed(2)};font-size:10px">${Math.round(f*100)}%</text>`;
+        }
+      }
+    });
+    svg.innerHTML=shapes+texts;
+    if(t<1){
+      pieAnimRaf=requestAnimationFrame(frame);
+    }else{
+      pieAnimRaf=0;
+    }
+  }
+  pieAnimRaf=requestAnimationFrame(frame);
+}
+
+function syncBottomNav(){
+  const nav=$('#bottomNav');
+  if(!nav)return;
+  const homeOpen=!$('#home').hidden;
+  const statsOpen=!sheet.hidden && (view==='stats'||view==='cal');
+  nav.hidden=!(homeOpen||statsOpen);
+  nav.querySelectorAll('.bnav-btn').forEach(btn=>{
+    const k=btn.dataset.nav;
+    btn.classList.toggle('on',(k==='stats'&&statsOpen)||(k==='home'&&homeOpen&&!statsOpen));
+  });
+}
+
+$('#bottomNav').onclick=e=>{
+  const b=e.target.closest('[data-nav]');if(!b)return;
+  const k=b.dataset.nav;
+  if(k==='home'){
+    show('');
+    openHome();
+  }else if(k==='stats'){
+    statsTask='';armed='';off=0;dayOff=0;
+    show('stats');
+  }
+};
+
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+
+sheet.onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const{a,v}=b.dataset;
+  if(a==='close')return show('');
+  if(a==='go'){
+    const m=getMeta(v);
+    if(m.timer==='none'){recordCheckin(v);return}
+    if(v!==cur.task&&elapsed()){toast('请先保存或重置当前计时');return}
+    cur.task=v;countdownDoneFired=false;
+    if(!cur.running)$('#play').onclick();else persist();
+    $('#home').hidden=true;return show('');
+  }
+  if(a==='edit')edit=v;
+  if(a==='editmodal'){show('');openEditModal(v);return}
+  if(a==='ok'){
+    const t=$('#ren').value.trim();if(!t)return;
+    if(t!==v){
+      if(tasks.includes(t)){toast('已经有同名待办');return}
+      tasks=tasks.map(x=>x===v?t:x);
+      logs.forEach(r=>{if(r.task===v)r.task=t});
+      if(meta[v]){meta[t]=meta[v];delete meta[v];store('meta',meta)}
+      if(cur.task===v)cur.task=t;
+      store('tasks',tasks);store('logs',logs);persist();
+    }
+    edit='';
+  }
+  if(a==='rm'){
+    if(v===cur.task&&elapsed()){toast('这个待办正在计时，请先保存或重置');return}
+    if(armed==='T'+v){tasks=tasks.filter(x=>x!==v);store('tasks',tasks);if(cur.task===v){cur.task=tasks[0]||'自由专注';persist()}armed=''}else armed='T'+v;
+  }
+  if(a==='move')off+=+v;
+  if(a==='daymove')dayOff+=+v;
+  if(a==='allstats'){statsTask='';armed='';off=0;dayOff=0}
+  if(a==='bedit')baseEdit=true;
+  if(a==='bsave'){const g=i=>Math.max(0,Math.floor(+$(i).value||0));base={n:g('#bn'),days:g('#bd'),ms:g('#bh')*36e5+g('#bm')*6e4};store('base',base);baseEdit=false}
+  if(a==='cal'){calTask=statsTask;calReturn='stats';calM=0;armed='';sel=new Date().setHours(0,0,0,0);return show('cal')}
+  if(a==='calback'){if(calReturn==='home')return show('');return show('stats')}
+  if(a==='sel')sel=+v;
+  if(a==='cm'){calM+=+v;const n=new Date();sel=new Date(n.getFullYear(),n.getMonth()+calM,1).getTime()}
+  if(a==='add'){const t=$('#new').value.trim();if(!t)return;if(!tasks.includes(t))tasks.push(t);store('tasks',tasks)}
+  if(a==='noise'){v?noise(v):stopNoise()}
+  if(a==='range'){range=v;off=0}
+  if(a==='del'){if(armed===v){logs=logs.filter(r=>r.id!==v);store('logs',logs);armed='';toast('已删除记录')}else armed=v}
+  if(a==='csv'){
+    const[s,x]=bounds(),q=t=>'"'+String(t).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+    return download('moice专注记录.csv','\ufeff任务,开始时间,结束时间,时长(秒)\n'+logs.filter(r=>r.start>=s&&r.start<x).map(r=>[q(r.task),q(new Date(r.start).toLocaleString('zh-CN')),q(new Date(r.end).toLocaleString('zh-CN')),Math.round(r.dur/1000)]).join('\n'),'text/csv');
+  }
+  if(a==='backup')return download('moice备份.json',JSON.stringify({logs,tasks,base,meta}),'application/json');
+  show(view);
+};
+
+sheet.oninput=e=>{if(e.target.id==='vol'){vol=+e.target.value;store('vol',vol);if(gain)gain.gain.value=vol}};
+sheet.onchange=async e=>{
+  const t=e.target;
+  if(t.id==='from'){from=t.value;show('stats')}
+  if(t.id==='to'){to=t.value;show('stats')}
+  if(t.id==='file'&&t.files[0])try{
+    const j=JSON.parse(await t.files[0].text());
+    if(!Array.isArray(j.logs))throw 0;
+    const map=new Map(logs.map(r=>[r.id,r]));
+    j.logs.filter(r=>r&&r.id&&typeof r.task==='string'&&[r.start,r.end,r.dur].every(Number.isFinite)).forEach(r=>map.set(String(r.id),r));
+    logs=[...map.values()];
+    tasks=[...new Set([...tasks,...(j.tasks||[]).filter(x=>typeof x==='string')])];
+    if(j.meta&&typeof j.meta==='object'){meta={...meta,...j.meta};store('meta',meta)}
+    if(j.base&&[j.base.n,j.base.ms,j.base.days].every(Number.isFinite)){base={n:j.base.n,ms:j.base.ms,days:j.base.days};store('base',base)}
+    store('logs',logs);store('tasks',tasks);show('stats');toast('恢复完成，共 '+logs.length+' 条记录');
+  }catch{toast('无法读取：请选择本应用导出的 JSON 备份')}
+};
+
+$('#task').onclick=()=>{edit='';armed='';show('task')};
+$('#noise').onclick=()=>show('noise');
+$('#stats').onclick=()=>{statsTask='';armed='';off=0;dayOff=0;show('stats')};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('#confirmOverlay').hidden){$('#confirmOverlay').hidden=true;return}
+    if(!$('#editOverlay').hidden){closeEditModal();return}
+    if(!$('#ctxOverlay').hidden){closeCtxMenu();return}
+    if(!sheet.hidden){show('');return}
+  }
+});
+document.addEventListener('visibilitychange',tick);addEventListener('pageshow',tick);
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+setInterval(tick,250);theme();quote();paint();renderHome();$('#home').hidden=!!elapsed();syncBottomNav();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
