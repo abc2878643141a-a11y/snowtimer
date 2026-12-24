@@ -35,8 +35,13 @@ nav{display:flex;justify-content:center;align-items:center;gap:34px}
 nav .ic{width:56px;height:56px}
 #play{width:76px;height:76px;background:#f3f6f2;color:#1f4a43}
 #play svg{width:30px;height:30px}
-.sheet{position:fixed;inset:auto 0 0 0;max-height:86dvh;overflow:auto;background:#171a1cf7;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);z-index:10;box-shadow:0 -12px 40px #0008;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.sheet.full{inset:0;max-height:none;border-radius:0;background:#0e1011;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 86px)}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:88dvh;overflow:auto;background:#171a1cf7;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 24px);z-index:28;box-shadow:0 -12px 40px #0008;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sheet.full{inset:0;max-height:none;border-radius:0;background:#0e1011;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 84px);z-index:20}
+.sheet.full .card{padding:11px 14px;margin:8px 0;border-radius:16px}
+.sheet.full .card-head{margin-bottom:6px;font-size:13px}
+.sheet.full .row{margin:6px 0}
+.sheet.full .stat b{font-size:23px;margin-top:2px}
+.sheet.full .pie{width:min(44vw,172px);margin:6px auto}
 .sheet[hidden]{display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
 .row.nowrap{flex-wrap:nowrap}
@@ -995,21 +1000,21 @@ function show(v){
 
     sheet.innerHTML=`<div class="row nowrap"><button class="arrow-btn" data-a="close" aria-label="返回" style="width:36px;height:36px">‹</button><h2 style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${titleText}</h2>${switchChip}</div>`+
     `<div class="card">
-      <div class="card-head">累计专注<span class="sub">${scopeLogs.length&&!(useBase&&base.ms)?'自 '+dayStr(Math.min(...scopeLogs.map(r=>r.start)))+' 起':''}</span></div>
+      <div class="card-head">累计专注<span class="sub">${scopeLogs.length&&!(useBase&&base.ms)?'自 '+dayStr(Math.min(...scopeLogs.map(r=>r.start)))+' 起':''}</span>${!scoped&&!baseEdit?`<button class="chip" data-a="bedit" style="margin-left:auto;padding:4px 10px;font-size:11px">添加以往累计</button>`:''}</div>
       <div class="row">${stat('次数',`<b>${totalCount}<small>次</small></b>`)}${stat('时长',durHM(totalMs))}${stat('日均时长',avgDisplay)}</div>`+
-      (!scoped?(baseEdit?`<div class="row" style="margin-top:12px">次数<input class="num" id="bn" type="number" min="0" value="${base.n||''}">天数<input class="num" id="bd" type="number" min="0" value="${base.days||''}">小时<input class="num" id="bh" type="number" min="0" value="${base.ms/36e5|0||''}">分钟<input class="num" id="bm" type="number" min="0" value="${Math.round(base.ms%36e5/6e4)||''}">${chip('bsave','','保存',true)}</div><small>填入旧应用的累计数。天数用于计算日均。</small>`:`<div style="margin-top:8px">${chip('bedit','','添加以往累计')}</div>`):'')+
+      (!scoped&&baseEdit?`<div class="row" style="margin-top:8px">次数<input class="num" id="bn" type="number" min="0" value="${base.n||''}">天数<input class="num" id="bd" type="number" min="0" value="${base.days||''}">小时<input class="num" id="bh" type="number" min="0" value="${base.ms/36e5|0||''}">分钟<input class="num" id="bm" type="number" min="0" value="${Math.round(base.ms%36e5/6e4)||''}">${chip('bsave','','保存',true)}</div><small>填入旧应用的累计数。天数用于计算日均。</small>`:'')+
     `</div>`+
     `<div class="card">
       <div class="card-head">当日专注<span class="sub">${dayStr(dayRef.getTime())}</span><div class="arrows"><button class="arrow-btn" data-a="daymove" data-v="-1">‹</button><button class="arrow-btn" data-a="daymove" data-v="1">›</button></div></div>
       <div class="row">${stat('次数',`<b>${count(dayList)}<small>次</small></b>`)}${stat('时长',durHM(sum(dayList)))}</div>
     </div>`+
     `<div class="card">
-      <div class="card-head">专注时长分布<span class="sub">${label}</span></div>
-      <div class="row">${[['today','日'],['week','周'],['month','月'],['custom','自定义']].map(([k,l])=>chip('range',k,l,k===range)).join('')}</div>`+
-      (range==='custom'?`<div class="row"><input type="date" id="from" value="${from}" aria-label="开始日期">至<input type="date" id="to" value="${to}" aria-label="结束日期"></div>`:`<div class="row">${chip('move',-1,'‹')}<h2 style="text-align:center;font-size:14px;font-weight:400">${label}</h2>${chip('move',1,'›')}</div>`)+
-      (total?`<svg class="pie" id="statsPie" viewBox="0 0 200 200" role="img" aria-label="各任务时长占比">${pie}</svg>`:'<p style="text-align:center;opacity:.55;padding:18px 0;font-size:13px">该时段暂无记录</p>')+
-      `<p style="text-align:center;margin:8px 0 12px;font-size:14px">总计 ${dur(total)}，${count(list)} 次</p>
-      <div style="text-align:center;margin-bottom:10px">${chip('cal','','查看专注记录',true)}</div>`+
+      <div class="card-head">专注时长分布<span class="sub">${label}</span>${range!=='custom'?`<div class="arrows"><button class="arrow-btn" data-a="move" data-v="-1">‹</button><button class="arrow-btn" data-a="move" data-v="1">›</button></div>`:''}</div>
+      <div class="row" style="justify-content:center">${[['today','日'],['week','周'],['month','月'],['custom','自定义']].map(([k,l])=>chip('range',k,l,k===range)).join('')}</div>`+
+      (range==='custom'?`<div class="row"><input type="date" id="from" value="${from}" aria-label="开始日期">至<input type="date" id="to" value="${to}" aria-label="结束日期"></div>`:'')+
+      (total?`<svg class="pie" id="statsPie" viewBox="0 0 200 200" role="img" aria-label="各任务时长占比">${pie}</svg>`:'<p style="text-align:center;opacity:.55;padding:14px 0;font-size:13px">该时段暂无记录</p>')+
+      `<p style="text-align:center;margin:4px 0 8px;font-size:13px">总计 ${dur(total)}，${count(list)} 次</p>
+      <div style="text-align:center;margin-bottom:6px">${chip('cal','','查看专注记录',true)}</div>`+
       parts.map(([t,d],i)=>`<div class="bar"><span class="dot" style="background:${col(i)}"></span><span class="lbl">${esc(t)}</span><span>${dur(d)} · ${Math.round(d/total*100)}%</span></div>`).join('')+
     `</div>`+
     `<div class="card">
@@ -1111,8 +1116,9 @@ function syncBottomNav(){
   const nav=$('#bottomNav');
   if(!nav)return;
   const homeOpen=!$('#home').hidden;
+  const popupOpen=!sheet.hidden && (view==='task'||view==='noise');
   const statsOpen=!sheet.hidden && (view==='stats'||view==='cal');
-  nav.hidden=!(homeOpen||statsOpen);
+  nav.hidden=popupOpen||!(homeOpen||statsOpen);
   nav.querySelectorAll('.bnav-btn').forEach(btn=>{
     const k=btn.dataset.nav;
     btn.classList.toggle('on',(k==='stats'&&statsOpen)||(k==='home'&&homeOpen&&!statsOpen));
