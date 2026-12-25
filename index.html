@@ -189,7 +189,6 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 .curve-scroll{flex:1;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .curve-scroll::-webkit-scrollbar{display:none}
 .curve-svg{display:block;height:190px;stroke:none;fill:initial}
-.curve-empty{text-align:center;opacity:.55;padding:24px 0;font-size:13px}
 .cal-icon-btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:#e6eaee}
 .cal-icon-btn:active{background:#ffffff25}
 .cal-icon-btn svg{width:15px;height:15px;stroke-width:1.8}
@@ -268,6 +267,19 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 .task-modal-input:focus{border-color:#f3f6f2}
 .task-modal-list{margin-top:16px;border-top:1px solid #ffffff10;padding-top:6px}
 .task-modal-list .card.todo{background:#232629;border-radius:14px;padding:10px 12px;margin:8px 0}
+
+/* Pause Overlay Modal (matching reference video) */
+.pause-overlay{position:fixed;inset:0;z-index:32;background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .18s ease}
+.pause-overlay[hidden]{display:none}
+.pause-panel{width:100%;max-width:340px;background:#1e2022f5;border:1px solid #ffffff14;border-radius:26px;padding:34px 24px 26px;text-align:center;box-shadow:0 24px 64px #000c;animation:popIn .2s cubic-bezier(.2,.8,.2,1)}
+.pause-time{font-size:52px;font-weight:600;letter-spacing:1px;line-height:1.05;color:#f5f7f8;font-variant-numeric:tabular-nums}
+.pause-sub{display:inline-block;font-size:13.5px;color:#9aa0a6;margin:14px 0 24px;padding:4px 8px;border-radius:8px;transition:background .15s,color .15s}
+.pause-sub:active{background:#ffffff12;color:#d6dbe0}
+.pause-edit-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 20px;font-size:13px;color:#cfd4d9}
+.pause-edit-row input{width:76px;text-align:center;padding:6px 8px;background:#ffffff18;border-radius:10px;font-size:15px;color:#fff}
+.pause-resume{width:100%;height:52px;border-radius:99px;background:#323539;border:1px solid #ffffff10;color:#f5f7f8;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,transform .1s}
+.pause-resume:active{background:#3e4247;transform:scale(.97)}
+.pause-resume svg{width:18px;height:18px;fill:currentColor;stroke:none}
 </style></head><body>
 <div id="home"></div>
 <main>
@@ -295,6 +307,22 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 <div class="overlay" id="ctxOverlay" hidden></div>
 <div class="overlay" id="editOverlay" hidden></div>
 <div class="overlay" id="confirmOverlay" hidden></div>
+<div class="pause-overlay" id="pauseOverlay" hidden>
+  <div class="pause-panel" role="dialog" aria-label="已暂停">
+    <div class="pause-time" id="pauseClock">299:59</div>
+    <button class="pause-sub" id="pauseSubBtn" type="button">您已自定义暂停时长</button>
+    <div class="pause-edit-row" id="pauseEditRow" hidden>
+      <span>暂停上限</span>
+      <input type="number" id="pauseLimitInp" min="1" max="999" value="300" aria-label="暂停分钟数">
+      <span>分钟</span>
+      <button class="chip on" id="pauseLimitSave" type="button" style="padding:5px 12px;font-size:12px">确定</button>
+    </div>
+    <button class="pause-resume" id="pauseResumeBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>
+      <span>继续专注</span>
+    </button>
+  </div>
+</div>
 <div class="hm-overlay" id="hmOverlay" hidden></div>
 <div id="bottomNav" class="bottom-nav">
   <button class="bnav-btn on" data-nav="home" aria-label="待办">
@@ -340,6 +368,7 @@ hmMode='month',hmMonthOff=0,hmYearOff=0,
 hmShowDur=load('hmShowDur',true),
 hmSkin=load('hmSkin',0),hmShowSkin=false;
 let legendMode=load('legendMode','grid2');
+let pauseLimitMin=load('pauseLimitMin',300),pauseStart=load('pauseStart',0),pauseAcc=load('pauseAcc',0),pauseTimeoutFired=false;
 
 const HM_SKINS=[
   {name:'灰蓝',empty:'#26282d',levels:['#3e4452','#5b6376','#78839c','#9ca8c2'],accent:'#8c9bb0'},
@@ -400,7 +429,7 @@ const count=l=>new Set(l.map(r=>r.g||r.id)).size;
 logs=logs.flatMap(r=>!r.g&&r.end-r.start-r.dur<2000&&new Date(r.start).toDateString()!==new Date(r.end).toDateString()?split(r.task,[[r.start,r.end]],r.id):[r]);store('logs',logs);
 
 const elapsed=()=>cur.acc+(cur.running?Math.max(0,Date.now()-cur.startTime):0);
-const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),p=n=>String(n).padStart(2,'0');return(s>=3600?p(s/3600|0)+':':'')+p(s/60%60|0)+':'+p(s%60)};
+const clock=(ms,ceil=false)=>{ms=Math.max(0,ms);const s=(ceil?Math.ceil:Math.floor)(ms/1000),p=n=>String(n).padStart(2,'0');return(s>=3600?p(s/3600|0)+':':'')+p(s/60%60|0)+':'+p(s%60)};
 const dur=ms=>{const s=Math.round(ms/1000);return s<60?s+'秒':s<3600?(s/60|0)+'分':(s/3600|0)+'时'+(s%3600/60|0)+'分'};
 const durHM=ms=>{const s=Math.round(ms/1000);if(s<60)return `<b>${s}<small>秒</small></b>`;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`<b>${h}<small>时</small>${m}<small>分</small></b>`:`<b>${m}<small>分</small></b>`};
 const durHMInline=ms=>{const s=Math.round(ms/1000);if(s<60)return `${s}<small>秒</small>`;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}<small>小时</small>${m}<small>分</small>`:`${m}<small>分钟</small>`};
@@ -423,6 +452,55 @@ function playChime(){
   }catch{}
 }
 
+
+function formatPauseClock(msLeft){
+  const s=Math.max(0,Math.floor(msLeft/1000));
+  const m=Math.floor(s/60);
+  return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function commitPauseAcc(now=Date.now()){
+  if(pauseStart){
+    pauseAcc+=Math.max(0,now-pauseStart);
+    pauseStart=0;
+    store('pauseAcc',pauseAcc);
+    store('pauseStart',0);
+  }
+}
+function updatePauseClock(){
+  const ov=$('#pauseOverlay');
+  if(!ov||ov.hidden)return;
+  const totalMs=Math.max(1,pauseLimitMin)*60000;
+  const usedMs=pauseAcc+(pauseStart?Math.max(0,Date.now()-pauseStart):0);
+  const leftMs=Math.max(0,totalMs-usedMs);
+  const el=$('#pauseClock');
+  const txt=formatPauseClock(leftMs);
+  if(el&&el.textContent!==txt)el.textContent=txt;
+  if(leftMs<=0&&!pauseTimeoutFired){
+    pauseTimeoutFired=true;
+    toast('暂停时间已到，请继续专注');
+  }
+}
+function showPauseOverlay(){
+  const ov=$('#pauseOverlay');
+  if(!ov)return;
+  $('#pauseEditRow').hidden=true;
+  $('#pauseSubBtn').hidden=false;
+  ov.hidden=false;
+  updatePauseClock();
+}
+function hidePauseOverlay(){
+  const ov=$('#pauseOverlay');
+  if(ov)ov.hidden=true;
+}
+function syncPauseOverlay(){
+  const onTimer=$('#home').hidden && sheet.hidden;
+  if(onTimer && !cur.running && cur.acc>0 && pauseStart){
+    showPauseOverlay();
+  }else{
+    hidePauseOverlay();
+  }
+}
+
 function tick(){
   const m=getMeta(cur.task),el=elapsed(),e=$('#time');
   let displayMs=el;
@@ -437,9 +515,9 @@ function tick(){
       return;
     }
   }
-  const t=clock(displayMs);
-  e.textContent=t;
-  e.classList.toggle('long',t.length>5);
+  const t=clock(displayMs,m.timer==='down');
+  if(e.textContent!==t){e.textContent=t;e.classList.toggle('long',t.length>5);}
+  updatePauseClock();
 }
 
 function paint(){
@@ -451,36 +529,49 @@ function paint(){
 }
 
 const persist=()=>{store('cur',cur);paint()};
+function startOrResume(){
+  const now=Date.now();
+  countdownDoneFired=false;
+  commitPauseAcc(now);
+  pauseTimeoutFired=false;
+  hidePauseOverlay();
+  cur.first||=now;
+  cur.startTime=now;
+  cur.running=true;
+  persist();
+}
 function pause(){
-  if(cur.running){
-    (cur.segs||=[]).push([cur.startTime,Date.now()]);
-    cur.acc=elapsed();
-    cur.running=false;
-    persist();
-  }
+  if(!cur.running)return;
+  const now=Date.now();
+  (cur.segs||=[]).push([cur.startTime,now]);
+  cur.acc+=Math.max(0,now-cur.startTime);
+  cur.running=false;
+  pauseStart=now;
+  pauseTimeoutFired=false;
+  store('pauseStart',pauseStart);
+  persist();
+  showPauseOverlay();
 }
 $('#play').onclick=()=>{
   const m=getMeta(cur.task);
   if(m.timer==='none'){recordCheckin(cur.task);return}
   if(cur.running)return pause();
-  countdownDoneFired=false;
-  cur.first||=Date.now();
-  cur.startTime=Date.now();
-  cur.running=true;
-  persist();
+  startOrResume();
 };
-const clear=()=>{countdownDoneFired=false;Object.assign(cur,{running:false,startTime:0,acc:0,first:0,segs:[]});persist()};
+const clear=()=>{countdownDoneFired=false;pauseStart=0;pauseAcc=0;pauseTimeoutFired=false;store('pauseStart',0);store('pauseAcc',0);hidePauseOverlay();Object.assign(cur,{running:false,startTime:0,acc:0,first:0,segs:[]});persist()};
 $('#reset').onclick=()=>{
   if(!elapsed())return clear();
   askConfirm('放弃本次计时？不会保存记录。','放弃',clear,true);
 };
 function saveSession(){
-  const d=elapsed();if(d<1000){toast('计时不足 1 秒，未保存');return}
+  const now=Date.now();
+  const d=cur.acc+(cur.running?Math.max(0,now-cur.startTime):0);
+  if(d<5000){clear();openHome();toast('不记录 5 秒钟以下的专注记录');return}
   const segs=[...(cur.segs||[])];
-  if(cur.running)segs.push([cur.startTime,Date.now()]);
+  if(cur.running)segs.push([cur.startTime,now]);
   const lost=d-segs.reduce((n,[x,y])=>n+y-x,0);
   if(lost>1000)segs.unshift([cur.first,cur.first+lost]);
-  logs.push(...split(cur.task,segs,Date.now()+'-'+Math.random().toString(36).slice(2,7)));
+  logs.push(...split(cur.task,segs,now+'-'+Math.random().toString(36).slice(2,7)));
   store('logs',logs);
   clear();
   openHome();
@@ -537,7 +628,7 @@ function renderHome(){
   `</div>`;
   bindCardGestures();
 }
-function openHome(){renderHome();$('#home').hidden=false;syncBottomNav()}
+function openHome(){hidePauseOverlay();renderHome();$('#home').hidden=false;syncBottomNav()}
 $('#back').onclick=openHome;
 
 // ============================================================
@@ -744,7 +835,6 @@ $('#home').onclick=e=>{
   const b=e.target.closest('[data-h]');if(!b)return;
   const{h,v}=b.dataset;
   if(h==='manage'){edit='';armed='';return show('task')}
-  if(h==='stats'){armed='';off=0;dayOff=0;statsTask='';return show('stats')}
   if(h==='go'){
     const m=getMeta(v);
     if(m.timer==='none'){recordCheckin(v);return}
@@ -753,7 +843,7 @@ $('#home').onclick=e=>{
     countdownDoneFired=false;
     if(!cur.running)$('#play').onclick();else persist();
   }
-  $('#home').hidden=true;syncBottomNav();
+  $('#home').hidden=true;syncBottomNav();syncPauseOverlay();
 };
 
 // ============================================================
@@ -1288,7 +1378,7 @@ function show(v){
   sheet.hidden=!v;
   sheet.className='sheet'+(v==='stats'||v==='cal'?' full':v==='task'?' center':'');
   const sb=$('#sheetBackdrop');if(sb)sb.hidden=(v!=='task');
-  if(!v){if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}const sb=$('#sheetBackdrop');if(sb)sb.hidden=true;syncBottomNav();return;}
+  if(!v){if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}const sb=$('#sheetBackdrop');if(sb)sb.hidden=true;syncBottomNav();syncPauseOverlay();return;}
 
   if(v==='task'){
     sheet.innerHTML=`<div class="task-modal-head">
@@ -1632,7 +1722,7 @@ $('#bottomNav').onclick=e=>{
   }
 };
 
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 
 sheet.onclick=e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
@@ -1750,9 +1840,36 @@ $('#hmOverlay').onclick=e=>{
   }
 };
 
+
+$('#pauseResumeBtn').onclick=()=>{
+  if(!cur.running)startOrResume();
+  else hidePauseOverlay();
+};
+$('#pauseSubBtn').onclick=()=>{
+  $('#pauseLimitInp').value=pauseLimitMin;
+  $('#pauseSubBtn').hidden=true;
+  $('#pauseEditRow').hidden=false;
+  $('#pauseLimitInp').focus();
+  $('#pauseLimitInp').select();
+};
+$('#pauseLimitSave').onclick=()=>{
+  const v=Math.max(1,Math.min(999,Math.floor(+$('#pauseLimitInp').value||300)));
+  pauseLimitMin=v;
+  pauseTimeoutFired=false;
+  store('pauseLimitMin',v);
+  $('#pauseEditRow').hidden=true;
+  $('#pauseSubBtn').hidden=false;
+  updatePauseClock();
+  toast(`暂停时长已设为 ${v} 分钟`);
+};
+$('#pauseLimitInp').onkeydown=e=>{
+  if(e.key==='Enter')$('#pauseLimitSave').click();
+};
+
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(!$('#hmOverlay').hidden){closeHeatmap();return}
+    if(!$('#pauseOverlay').hidden){$('#pauseResumeBtn').click();return}
     if(!$('#confirmOverlay').hidden){$('#confirmOverlay').hidden=true;return}
     if(!$('#editOverlay').hidden){closeEditModal();return}
     if(!$('#ctxOverlay').hidden){closeCtxMenu();return}
@@ -1761,6 +1878,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',tick);addEventListener('pageshow',tick);
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-setInterval(tick,250);theme();quote();paint();renderHome();$('#home').hidden=!!elapsed();syncBottomNav();
+setInterval(tick,250);theme();quote();paint();renderHome();$('#home').hidden=!!elapsed();syncBottomNav();syncPauseOverlay();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
