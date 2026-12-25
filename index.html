@@ -179,6 +179,56 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 .confirm-panel{width:100%;max-width:320px;background:#222426;border:1px solid #ffffff16;border-radius:20px;padding:20px;text-align:center;box-shadow:0 20px 50px #000c}
 .confirm-panel p{font-size:15px;line-height:1.55;margin-bottom:18px;color:#f0f3f6}
 .confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Curve Line / Area Charts (月度 & 年度专注统计) */
+.curve-wrap{display:flex;align-items:stretch;gap:4px;padding:6px 0 2px}
+.curve-yaxis{flex:none;width:54px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:10px;color:#8e949a;padding:18px 2px 24px 0;font-variant-numeric:tabular-nums;user-select:none}
+.curve-scroll{flex:1;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.curve-scroll::-webkit-scrollbar{display:none}
+.curve-svg{display:block;height:190px;stroke:none;fill:initial}
+.curve-empty{text-align:center;opacity:.55;padding:24px 0;font-size:13px}
+.cal-icon-btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:#e6eaee}
+.cal-icon-btn:active{background:#ffffff25}
+.cal-icon-btn svg{width:15px;height:15px;stroke-width:1.8}
+
+/* Heatmap Modal (月视图 & 年视图) */
+.hm-overlay{position:fixed;inset:0;z-index:35;background:#121315f7;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;align-items:center;animation:fadeIn .18s ease}
+.hm-overlay[hidden]{display:none}
+.hm-panel{position:relative;width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center;flex:1;padding-bottom:20px}
+.hm-close{position:absolute;top:2px;right:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;color:#cfd4d9;font-size:18px;line-height:1}
+.hm-close:active{background:#ffffff24}
+.hm-head{display:flex;align-items:center;justify-content:center;gap:28px;width:100%;padding:2px 36px 8px}
+.hm-nav-btn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;transition:background .15s,color .15s}
+.hm-nav-btn:active{background:#ffffff16;color:#fff}
+.hm-nav-btn svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.hm-title-box{text-align:center;min-width:92px}
+.hm-title{font-size:19px;font-weight:600;color:#f5f7f8;letter-spacing:.5px}
+.hm-sub{font-size:13px;color:#9aa0a6;margin-top:2px;font-variant-numeric:tabular-nums}
+.hm-actions{display:flex;gap:12px;justify-content:center;margin:10px 0 18px;flex-wrap:wrap}
+.hm-pill{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:99px;background:#26282c;border:1px solid #ffffff0f;color:#e6eaee;font-size:14px;font-weight:500;transition:background .15s,transform .1s}
+.hm-pill:active{transform:scale(.97);background:#33363b}
+.hm-pill svg{width:15px;height:15px;stroke-width:1.8}
+.hm-month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 6px;width:100%;max-width:390px;margin:4px 0 18px}
+.hm-cell{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer}
+.hm-cell:active .hm-box{transform:scale(.92)}
+.hm-box{width:100%;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:500;color:#f5f7f8;font-variant-numeric:tabular-nums;transition:transform .12s;letter-spacing:-.2px}
+.hm-box.empty{color:transparent}
+.hm-day{font-size:11px;color:#9aa0a6;font-variant-numeric:tabular-nums;line-height:1}
+.hm-year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;width:100%;max-width:390px;margin:2px 0 18px}
+.hm-mini-month{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:2px;cursor:pointer}
+.hm-mini-month:active{opacity:.78}
+.hm-mini-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5px;width:100%}
+.hm-mini-sq{aspect-ratio:1;border-radius:2.5px;display:block}
+.hm-mini-lbl{font-size:12px;color:#b8bec5}
+.hm-skin-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-4px 0 12px;padding:8px 12px;background:#1e2024;border-radius:16px;border:1px solid #ffffff10}
+.hm-skin-chip{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:#2a2d32;font-size:12px;color:#d6dbe0;border:1.5px solid transparent}
+.hm-skin-chip.on{border-color:#f3f6f2;color:#fff}
+.hm-skin-dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.hm-footer{position:relative;margin-top:auto;padding-top:12px;text-align:center;width:100%}
+.hm-pct{font-size:24px;font-style:italic;font-weight:500;color:#b9c0c8;font-variant-numeric:tabular-nums}
+.hm-cheer{font-size:20px;font-weight:600;color:#f5f7f8;margin-top:6px;letter-spacing:.8px}
+.hm-confetti{position:relative;width:100%;height:34px;margin-top:4px;overflow:hidden;pointer-events:none}
+.hm-confetti svg{width:100%;height:100%;stroke:none}
 </style></head><body>
 <div id="home"></div>
 <main>
@@ -205,6 +255,7 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 <div class="overlay" id="ctxOverlay" hidden></div>
 <div class="overlay" id="editOverlay" hidden></div>
 <div class="overlay" id="confirmOverlay" hidden></div>
+<div class="hm-overlay" id="hmOverlay" hidden></div>
 <div id="bottomNav" class="bottom-nav">
   <button class="bnav-btn on" data-nav="home" aria-label="待办">
     <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -244,6 +295,18 @@ range='today',from='',to='',view='',armed='',off=0,edit='',calM=0,sel=new Date()
 dayOff=0,statsTask='',calTask='',calReturn='stats',
 ctxTask='',ctxShowBg=false,editDraft=null,
 base=load('base',{n:0,ms:0,days:0}),baseEdit=false;
+let curveMonthOff=0,curveYearOff=0,
+hmMode='month',hmMonthOff=0,hmYearOff=0,
+hmShowDur=load('hmShowDur',true),
+hmSkin=load('hmSkin',0),hmShowSkin=false;
+
+const HM_SKINS=[
+  {name:'灰蓝',empty:'#26282d',levels:['#3e4452','#5b6376','#78839c','#9ca8c2'],accent:'#8c9bb0'},
+  {name:'墨绿',empty:'#1f2723',levels:['#254a3a','#356d54','#4a9472','#6ec199'],accent:'#6ec199'},
+  {name:'樱粉',empty:'#2a2225',levels:['#52323d','#7b4658','#a95f78','#d984a0'],accent:'#d984a0'},
+  {name:'暖橙',empty:'#2a2520',levels:['#593f2b','#875c39','#b87c4a','#e0a268'],accent:'#e0a268'},
+  {name:'丁香',empty:'#25232c',levels:['#453b61','#64548f','#8772bd','#ad9ae0'],accent:'#ad9ae0'}
+];
 
 function getMeta(t,idx=0){
   const m=meta[t]||{};
@@ -942,6 +1005,242 @@ function buildHourChart(monthLogs,accent){
   }).join('')}</div>`;
 }
 
+
+function formatCurveDur(ms){
+  const min=Math.round(ms/60000);
+  if(min<=0)return '';
+  if(min<60)return min+'分钟';
+  const h=Math.floor(min/60),m=min%60;
+  return m?`${h}小时${m}分`:`${h}小时`;
+}
+
+function formatHmDur(ms){
+  if(ms<=0)return '';
+  const h=ms/3600000;
+  if(h<0.1)return '<0.1h';
+  return h.toFixed(1)+'h';
+}
+
+function buildCurveChart(points,accent,opt={}){
+  const stepX=opt.stepX||58;
+  const minPts=points.length;
+  const padL=18,padR=28,padT=26,padB=26;
+  const H=190,plotH=H-padT-padB,baseY=padT+plotH;
+  const W=Math.max(280,padL+padR+(minPts-1)*stepX);
+
+  const vals=points.map(p=>p.ms/60000);
+  const rawMax=Math.max(0,...vals);
+  const steps=opt.ySteps||6;
+  let stepUnit;
+  if(opt.yearly){
+    stepUnit=rawMax<=300?50:rawMax<=600?100:rawMax<=1200?200:Math.ceil(rawMax/steps/100)*100;
+  }else{
+    stepUnit=rawMax<=60?10:rawMax<=150?25:rawMax<=300?50:Math.ceil(rawMax/steps/50)*50;
+  }
+  const yMax=stepUnit*steps;
+  const yTicks=[];
+  for(let i=steps;i>=0;i--)yTicks.push(i*stepUnit);
+
+  const coords=points.map((p,i)=>({
+    x:padL+i*stepX,
+    y:baseY-(Math.min(yMax,p.ms/60000)/yMax)*plotH,
+    ms:p.ms,
+    label:p.label
+  }));
+
+  // Smooth Catmull-Rom to cubic Bezier spline clamped to [padT, baseY]
+  let lineD='';
+  if(coords.length===1){
+    lineD=`M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+  }else if(coords.length>1){
+    lineD=`M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+    for(let i=0;i<coords.length-1;i++){
+      const p0=coords[Math.max(0,i-1)];
+      const p1=coords[i];
+      const p2=coords[i+1];
+      const p3=coords[Math.min(coords.length-1,i+2)];
+      const c1x=p1.x+(p2.x-p0.x)/6;
+      const c1y=Math.max(padT,Math.min(baseY,p1.y+(p2.y-p0.y)/6));
+      const c2x=p2.x-(p3.x-p1.x)/6;
+      const c2y=Math.max(padT,Math.min(baseY,p2.y-(p3.y-p1.y)/6));
+      lineD+=` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    }
+  }
+  const areaD=coords.length>1?`${lineD} L${coords[coords.length-1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`:'';
+  const gid='cg_'+(opt.id||'x');
+
+  const gridLines=yTicks.map((_,i)=>{
+    const gy=padT+(plotH*i/steps);
+    return `<line x1="0" y1="${gy.toFixed(1)}" x2="${W}" y2="${gy.toFixed(1)}" stroke="#ffffff0a" stroke-width="1"/>`;
+  }).join('');
+
+  const dots=coords.map(c=>{
+    const txt=formatCurveDur(c.ms);
+    const ty=Math.max(12,c.y-10);
+    return (txt?`<text x="${c.x.toFixed(1)}" y="${ty.toFixed(1)}" fill="#d8dee5" font-size="11" text-anchor="middle" font-variant-numeric="tabular-nums">${txt}</text>`:'')+
+      `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="${accent}"><title>${esc(c.label)}${txt?'：'+txt:'：无记录'}</title></circle>`+
+      `<text x="${c.x.toFixed(1)}" y="${H-6}" fill="#9aa0a6" font-size="11" text-anchor="middle" font-variant-numeric="tabular-nums">${esc(c.label)}</text>`;
+  }).join('');
+
+  // Auto-scroll target index (latest point with data, or opt.focusIdx)
+  let focusIdx=typeof opt.focusIdx==='number'?opt.focusIdx:coords.length-1;
+  const focusX=coords[Math.max(0,Math.min(coords.length-1,focusIdx))]?.x||0;
+
+  return `<div class="curve-wrap">
+    <div class="curve-yaxis">${yTicks.map(v=>`<span>${v}分钟</span>`).join('')}</div>
+    <div class="curve-scroll" data-focus-x="${Math.round(focusX)}">
+      <svg class="curve-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity=".42"/><stop offset="100%" stop-color="${accent}" stop-opacity=".03"/></linearGradient></defs>
+        ${gridLines}
+        ${areaD?`<path d="${areaD}" fill="url(#${gid})"/>`:''}
+        ${lineD?`<path d="${lineD}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+        ${dots}
+      </svg>
+    </div>
+  </div>`;
+}
+
+function getHmColor(ms,skin){
+  if(ms<=0)return skin.empty;
+  const h=ms/3600000;
+  if(h<0.5)return skin.levels[0];
+  if(h<1.5)return skin.levels[1];
+  if(h<3)return skin.levels[2];
+  return skin.levels[3];
+}
+
+function getCheerText(pct){
+  if(pct>=70)return '非常出色！';
+  if(pct>=40)return '很棒，继续保持！';
+  if(pct>=10)return '真棒！';
+  return '开始积累吧！';
+}
+
+function openHeatmap(mode){
+  if(mode)hmMode=mode;
+  hmShowSkin=false;
+  renderHeatmap();
+  $('#hmOverlay').hidden=false;
+}
+
+function closeHeatmap(){
+  $('#hmOverlay').hidden=true;
+  hmShowSkin=false;
+}
+
+function renderHeatmap(){
+  const ov=$('#hmOverlay');
+  if(!ov)return;
+  const scopeLogs=statsTask?logs.filter(r=>r.task===statsTask):logs;
+  const skin=HM_SKINS[hmSkin%HM_SKINS.length]||HM_SKINS[0];
+  const now=new Date();
+  const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+
+  // Map date string -> total ms
+  const byDay={};
+  scopeLogs.forEach(r=>{
+    const d=new Date(r.start);
+    const k=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    byDay[k]=(byDay[k]||0)+r.dur;
+  });
+
+  let subTitle='',controlsHtml='',bodyHtml='',pct=0;
+
+  if(hmMode==='month'){
+    const ref=new Date(now.getFullYear(),now.getMonth()+hmMonthOff,1);
+    const y=ref.getFullYear(),m=ref.getMonth();
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    const lead=(ref.getDay()+6)%7; // 0=Mon..6=Sun
+    subTitle=`${y}-${String(m+1).padStart(2,'0')}`;
+
+    let cells='';
+    for(let i=0;i<lead;i++)cells+='<div></div>';
+    let activeDays=0,denomDays=0;
+    for(let d=1;d<=daysInMonth;d++){
+      const ms=byDay[`${y}-${m}-${d}`]||0;
+      const dt=new Date(y,m,d).getTime();
+      if(dt<=today0){denomDays++;if(ms>0)activeDays++}
+      const bg=getHmColor(ms,skin);
+      const txt=hmShowDur&&ms>0?formatHmDur(ms):'';
+      cells+=`<button class="hm-cell" data-hm="day" data-v="${dt}" aria-label="${y}年${m+1}月${d}日${ms?' '+dur(ms):' 无记录'}">
+        <span class="hm-box ${ms>0?'':'empty'}" style="background:${bg}">${txt}</span>
+        <span class="hm-day">${d}</span>
+      </button>`;
+    }
+    pct=denomDays?Math.round(activeDays/denomDays*100):0;
+    controlsHtml=`<div class="hm-actions">
+      <button class="hm-pill" data-hm="mode" data-v="year">查看年度</button>
+      <button class="hm-pill" data-hm="dur">${hmShowDur?'隐藏时长':'显示时长'}</button>
+    </div>`;
+    bodyHtml=`<div class="hm-month-grid">${cells}</div>`;
+  }else{
+    const y=now.getFullYear()+hmYearOff;
+    subTitle=`${y}`;
+    const mNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+    let activeDays=0,denomDays=0;
+    let monthsHtml='';
+    for(let m=0;m<12;m++){
+      const first=new Date(y,m,1);
+      const lead=(first.getDay()+6)%7;
+      const dim=new Date(y,m+1,0).getDate();
+      let sq='';
+      for(let i=0;i<lead;i++)sq+='<span></span>';
+      for(let d=1;d<=dim;d++){
+        const ms=byDay[`${y}-${m}-${d}`]||0;
+        const dt=new Date(y,m,d).getTime();
+        if(dt<=today0){denomDays++;if(ms>0)activeDays++}
+        sq+=`<i class="hm-mini-sq" style="background:${getHmColor(ms,skin)}"></i>`;
+      }
+      monthsHtml+=`<button class="hm-mini-month" data-hm="pickmonth" data-v="${(y-now.getFullYear())*12+(m-now.getMonth())}" aria-label="${y}年${m+1}月">
+        <div class="hm-mini-cells">${sq}</div>
+        <span class="hm-mini-lbl">${mNames[m]}</span>
+      </button>`;
+    }
+    pct=denomDays?Math.round(activeDays/denomDays*100):0;
+    controlsHtml=`<div class="hm-actions">
+      <button class="hm-pill" data-hm="mode" data-v="month">切换到月视图</button>
+    </div>`;
+    bodyHtml=`<div class="hm-year-grid">${monthsHtml}</div>`;
+  }
+
+  const confettiSvg=hmMode==='year'?`<div class="hm-confetti" aria-hidden="true">
+    <svg viewBox="0 0 360 36" preserveAspectRatio="none">
+      <circle cx="26" cy="14" r="3" fill="#63d2ff" opacity=".8"/>
+      <rect x="64" y="8" width="9" height="4" rx="2" fill="#ff7eb6" transform="rotate(28 64 8)"/>
+      <circle cx="118" cy="22" r="2.5" fill="#ffd166" opacity=".85"/>
+      <rect x="168" y="6" width="8" height="3.5" rx="1.5" fill="#7be495" transform="rotate(-22 168 6)"/>
+      <circle cx="222" cy="18" r="3" fill="#b0a2ee" opacity=".8"/>
+      <rect x="274" y="10" width="9" height="4" rx="2" fill="#ffd166" transform="rotate(35 274 10)"/>
+      <circle cx="328" cy="15" r="2.5" fill="#63d2ff" opacity=".75"/>
+      <path d="M40 30 Q52 20 66 32" stroke="#ff7eb6" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".65"/>
+      <path d="M292 31 Q306 18 320 29" stroke="#63d2ff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".65"/>
+    </svg>
+  </div>`:'';
+
+  ov.innerHTML=`<div class="hm-panel" role="dialog" aria-label="热力图">
+    <button class="hm-close" data-hm="close" aria-label="关闭">×</button>
+    <div class="hm-head">
+      <button class="hm-nav-btn" data-hm="shift" data-v="-1" aria-label="上一个"><svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8z"/></svg></button>
+      <div class="hm-title-box">
+        <div class="hm-title">热力图</div>
+        <div class="hm-sub">${subTitle}</div>
+      </div>
+      <button class="hm-nav-btn" data-hm="shift" data-v="1" aria-label="下一个"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8z"/></svg></button>
+    </div>
+    ${controlsHtml}
+    ${bodyHtml}
+    <div class="hm-actions" style="margin:2px 0 10px">
+      <button class="hm-pill" data-hm="skinbtn">选择皮肤</button>
+    </div>
+    ${hmShowSkin?`<div class="hm-skin-row">${HM_SKINS.map((s,i)=>`<button class="hm-skin-chip ${hmSkin===i?'on':''}" data-hm="setskin" data-v="${i}"><span class="hm-skin-dot" style="background:${s.accent}"></span>${s.name}</button>`).join('')}</div>`:''}
+    <div class="hm-footer">
+      <div class="hm-pct">${pct}%</div>
+      <div class="hm-cheer">${getCheerText(pct)}</div>
+      ${confettiSvg}
+    </div>
+  </div>`;
+}
+
 function show(v){
   renderHome();
   view=v;
@@ -995,6 +1294,30 @@ function show(v){
     const monthLogs=scopeLogs.filter(r=>{const d=new Date(r.start);return d.getFullYear()===monthNow.getFullYear()&&d.getMonth()===monthNow.getMonth()});
     const chartAccent=scoped?bgAccent(getMeta(statsTask).bg):'#8ec5e8';
 
+    // 月度专注统计 (daily spline curve)
+    const cmRef=new Date(monthNow.getFullYear(),monthNow.getMonth()+curveMonthOff,1);
+    const cmY=cmRef.getFullYear(),cmM=cmRef.getMonth();
+    const cmDays=new Date(cmY,cmM+1,0).getDate();
+    const cmByDay=Array(cmDays).fill(0);
+    scopeLogs.forEach(r=>{
+      const d=new Date(r.start);
+      if(d.getFullYear()===cmY&&d.getMonth()===cmM)cmByDay[d.getDate()-1]+=r.dur;
+    });
+    const cmPoints=[];
+    for(let d=1;d<=cmDays;d++)cmPoints.push({label:`${cmM+1}-${d}`,ms:cmByDay[d-1]});
+    const cmFocusIdx=curveMonthOff===0?Math.max(0,monthNow.getDate()-1):cmDays-1;
+
+    // 年度专注统计 (monthly spline curve)
+    const cyY=monthNow.getFullYear()+curveYearOff;
+    const cyByMonth=Array(12).fill(0);
+    scopeLogs.forEach(r=>{
+      const d=new Date(r.start);
+      if(d.getFullYear()===cyY)cyByMonth[d.getMonth()]+=r.dur;
+    });
+    const cyPoints=[];
+    for(let m=0;m<12;m++)cyPoints.push({label:`${cyY}-${m+1}`,ms:cyByMonth[m]});
+    const cyFocusIdx=curveYearOff===0?monthNow.getMonth():11;
+
     const titleText=scoped?`统计数据 - ${esc(statsTask)}`:'历史统计';
     const switchChip=scoped?chip('allstats','','查看全部'):'';
 
@@ -1014,18 +1337,31 @@ function show(v){
       (range==='custom'?`<div class="row"><input type="date" id="from" value="${from}" aria-label="开始日期">至<input type="date" id="to" value="${to}" aria-label="结束日期"></div>`:'')+
       (total?`<svg class="pie" id="statsPie" viewBox="0 0 200 200" role="img" aria-label="各任务时长占比">${pie}</svg>`:'<p style="text-align:center;opacity:.55;padding:14px 0;font-size:13px">该时段暂无记录</p>')+
       `<p style="text-align:center;margin:4px 0 8px;font-size:13px">总计 ${dur(total)}，${count(list)} 次</p>
-      <div style="text-align:center;margin-bottom:6px">${chip('cal','','查看专注记录',true)}</div>`+
+      <div class="row" style="justify-content:center;margin-bottom:6px">${chip('cal','','查看专注记录',true)}${chip('hm','','查看热力图')}</div>`+
       parts.map(([t,d],i)=>`<div class="bar"><span class="dot" style="background:${col(i)}"></span><span class="lbl">${esc(t)}</span><span>${dur(d)} · ${Math.round(d/total*100)}%</span></div>`).join('')+
     `</div>`+
     `<div class="card">
       <div class="card-head">本月专注时段分布<span class="sub">${monthNow.getFullYear()}年${monthNow.getMonth()+1}月</span></div>
       ${buildHourChart(monthLogs,chartAccent)}
     </div>`+
+    `<div class="card">
+      <div class="card-head">月度专注统计<span class="sub">${cmY}年${cmM+1}月</span><div class="arrows"><button class="cal-icon-btn" data-a="hmmonth" title="查看本月热力图" aria-label="查看本月热力图"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button><button class="arrow-btn" data-a="cmmove" data-v="-1">‹</button><button class="arrow-btn" data-a="cmmove" data-v="1">›</button></div></div>
+      ${buildCurveChart(cmPoints,chartAccent,{id:'cm',stepX:58,focusIdx:cmFocusIdx})}
+    </div>`+
+    `<div class="card">
+      <div class="card-head">年度专注统计<span class="sub">${cyY}年</span><div class="arrows"><button class="arrow-btn" data-a="cymove" data-v="-1">‹</button><button class="arrow-btn" data-a="cymove" data-v="1">›</button></div></div>
+      ${buildCurveChart(cyPoints,chartAccent,{id:'cy',stepX:68,yearly:true,focusIdx:cyFocusIdx})}
+    </div>`+
     `<div class="card"><div class="card-head">记录明细<span class="sub">${list.length} 条</span></div>`+
     (list.map(r=>`<div class="item"><div>${esc(r.task)}<small>${fmt(r.start)} 至 ${fmt(r.end)}</small></div><span>${r.checkin?'打卡':dur(r.dur)}</span>${chip('del',r.id,armed===r.id?'确认':'删除',false,'danger'+(armed===r.id?' armed':''))}</div>`).join('')||'<p class="item" style="opacity:.6">这段时间还没有记录。</p>')+
     `</div>`+
     (!scoped?`<div class="row">${chip('csv','','导出 CSV')}${chip('backup','','备份 JSON')}<label class="chip">恢复 JSON<input type="file" id="file" accept=".json,application/json" hidden></label></div><small>日均时长按有记录的天数计算。CSV 包含当前所选范围，JSON 备份包含全部数据。</small>`:'');
     if(total)animatePie(parts,total,col);
+    // Scroll curve charts to show recent days/months
+    sheet.querySelectorAll('.curve-scroll').forEach(el=>{
+      const fx=+el.dataset.focusX||0;
+      el.scrollLeft=Math.max(0,fx-el.clientWidth*0.65);
+    });
   }
   syncBottomNav();
 
@@ -1175,6 +1511,10 @@ sheet.onclick=e=>{
   if(a==='bedit')baseEdit=true;
   if(a==='bsave'){const g=i=>Math.max(0,Math.floor(+$(i).value||0));base={n:g('#bn'),days:g('#bd'),ms:g('#bh')*36e5+g('#bm')*6e4};store('base',base);baseEdit=false}
   if(a==='cal'){calTask=statsTask;calReturn='stats';calM=0;armed='';sel=new Date().setHours(0,0,0,0);return show('cal')}
+  if(a==='hm'){hmMonthOff=0;hmYearOff=0;openHeatmap('month');return}
+  if(a==='hmmonth'){hmMonthOff=curveMonthOff;hmYearOff=Math.floor((new Date().getMonth()+curveMonthOff)/12);openHeatmap('month');return}
+  if(a==='cmmove'){curveMonthOff+=+v}
+  if(a==='cymove'){curveYearOff+=+v}
   if(a==='calback'){if(calReturn==='home')return show('');return show('stats')}
   if(a==='sel')sel=+v;
   if(a==='cm'){calM+=+v;const n=new Date();sel=new Date(n.getFullYear(),n.getMonth()+calM,1).getTime()}
@@ -1211,8 +1551,39 @@ sheet.onchange=async e=>{
 $('#task').onclick=()=>{edit='';armed='';show('task')};
 $('#noise').onclick=()=>show('noise');
 $('#stats').onclick=()=>{statsTask='';armed='';off=0;dayOff=0;show('stats')};
+
+$('#hmOverlay').onclick=e=>{
+  if(e.target===$('#hmOverlay')){closeHeatmap();return}
+  const b=e.target.closest('[data-hm]');if(!b)return;
+  const{hm,v}=b.dataset;
+  if(hm==='close'){closeHeatmap();return}
+  if(hm==='shift'){
+    if(hmMode==='month')hmMonthOff+=+v;
+    else hmYearOff+=+v;
+    renderHeatmap();return;
+  }
+  if(hm==='mode'){hmMode=v;hmShowSkin=false;renderHeatmap();return}
+  if(hm==='pickmonth'){hmMonthOff=+v;hmMode='month';hmShowSkin=false;renderHeatmap();return}
+  if(hm==='dur'){hmShowDur=!hmShowDur;store('hmShowDur',hmShowDur);renderHeatmap();return}
+  if(hm==='skinbtn'){hmShowSkin=!hmShowSkin;renderHeatmap();return}
+  if(hm==='setskin'){hmSkin=+v;store('hmSkin',hmSkin);hmShowSkin=false;renderHeatmap();return}
+  if(hm==='day'){
+    const dt=+v;
+    const target=new Date(dt),now=new Date();
+    calTask=statsTask;
+    calReturn='stats';
+    calM=(target.getFullYear()-now.getFullYear())*12+(target.getMonth()-now.getMonth());
+    sel=dt;
+    armed='';
+    closeHeatmap();
+    show('cal');
+    return;
+  }
+};
+
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if(!$('#hmOverlay').hidden){closeHeatmap();return}
     if(!$('#confirmOverlay').hidden){$('#confirmOverlay').hidden=true;return}
     if(!$('#editOverlay').hidden){closeEditModal();return}
     if(!$('#ctxOverlay').hidden){closeCtxMenu();return}
