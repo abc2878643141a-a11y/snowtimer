@@ -250,6 +250,24 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 .legend-toggle-btn{position:absolute;right:0;bottom:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:#cfd4d9;transition:background .15s,transform .1s}
 .legend-toggle-btn:active{background:#ffffff24;transform:scale(.92)}
 .legend-toggle-btn svg{width:15px;height:15px;stroke-width:1.8}
+
+/* Centered Add-Task Modal */
+.sheet-backdrop{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:27;animation:fadeIn .18s ease}
+.sheet-backdrop[hidden]{display:none}
+.sheet.center{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 36px);max-width:390px;max-height:76dvh;border-radius:20px;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#1a1c1f;border:1px solid #ffffff12;box-shadow:0 24px 60px #000d;animation:centerPop .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes centerPop{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.task-modal-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:#232529;border-bottom:1px solid #ffffff0c}
+.task-modal-head h2{flex:1;font-size:17px;font-weight:500;color:#f5f7f8}
+.task-modal-btns{display:flex;align-items:center;gap:14px}
+.task-modal-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#f3f6f2;transition:background .15s,transform .1s}
+.task-modal-ic:active{background:#ffffff1a;transform:scale(.92)}
+.task-modal-ic svg{width:22px;height:22px;stroke-width:2.1}
+.task-modal-body{padding:18px 20px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.task-modal-input{width:100%;background:transparent;border:0;border-bottom:1.5px solid #5f666f;border-radius:0;padding:8px 2px;font-size:17px;color:#f5f7f8;outline:none;transition:border-color .15s}
+.task-modal-input::placeholder{color:#8e949a}
+.task-modal-input:focus{border-color:#f3f6f2}
+.task-modal-list{margin-top:16px;border-top:1px solid #ffffff10;padding-top:6px}
+.task-modal-list .card.todo{background:#232629;border-radius:14px;padding:10px 12px;margin:8px 0}
 </style></head><body>
 <div id="home"></div>
 <main>
@@ -272,6 +290,7 @@ small{display:block;opacity:.65;font-size:12px;line-height:1.55}
 <button class="ic" id="save" aria-label="结束并保存"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="#fff"/></svg></button>
 </nav>
 </main>
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="overlay" id="ctxOverlay" hidden></div>
 <div class="overlay" id="editOverlay" hidden></div>
@@ -1267,15 +1286,26 @@ function show(v){
   renderHome();
   view=v;
   sheet.hidden=!v;
-  sheet.className='sheet'+(v==='stats'||v==='cal'?' full':'');
-  if(!v){if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}syncBottomNav();return;}
+  sheet.className='sheet'+(v==='stats'||v==='cal'?' full':v==='task'?' center':'');
+  const sb=$('#sheetBackdrop');if(sb)sb.hidden=(v!=='task');
+  if(!v){if(pieAnimRaf){cancelAnimationFrame(pieAnimRaf);pieAnimRaf=0}const sb=$('#sheetBackdrop');if(sb)sb.hidden=true;syncBottomNav();return;}
 
   if(v==='task'){
-    sheet.innerHTML=head('待办')+`<div class="row"><input type="text" id="new" maxlength="30" placeholder="请输入待办名称"><button class="chip on" data-a="add">添加</button></div>`+
-    tasks.map(t=>edit===t
-      ?`<div class="card todo"><input type="text" id="ren" maxlength="30" value="${esc(t)}">${chip('ok',t,'保存')}${chip('edit','','取消')}</div>`
-      :`<div class="card todo"><div>${esc(t)}<small>${timerLabel(getMeta(t))}${t===cur.task?'，当前任务':''}</small></div>${chip('go',t,'开始',true)}${chip('editmodal',t,'编辑')}${chip('rm',t,armed==='T'+t?'确认':'删除',false,'danger'+(armed==='T'+t?' armed':''))}</div>`
-    ).join('');
+    sheet.innerHTML=`<div class="task-modal-head">
+      <h2>添加待办</h2>
+      <div class="task-modal-btns">
+        <button class="task-modal-ic" data-a="add" aria-label="确认添加"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+        <button class="task-modal-ic" data-a="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="task-modal-body">
+      <input class="task-modal-input" type="text" id="new" maxlength="30" placeholder="请输入待办名称">
+      ${tasks.length?`<div class="task-modal-list">${tasks.map(t=>edit===t
+        ?`<div class="card todo"><input type="text" id="ren" maxlength="30" value="${esc(t)}">${chip('ok',t,'保存')}${chip('edit','','取消')}</div>`
+        :`<div class="card todo"><div>${esc(t)}<small>${timerLabel(getMeta(t))}${t===cur.task?'，当前任务':''}</small></div>${chip('go',t,'开始',true)}${chip('editmodal',t,'编辑')}${chip('rm',t,armed==='T'+t?'确认':'删除',false,'danger'+(armed==='T'+t?' armed':''))}</div>`
+      ).join('')}</div>`:''}
+    </div>`;
+    setTimeout(()=>{const inp=$('#new');if(inp&&!edit)inp.focus()},60);
   }
 
   if(v==='noise'){
@@ -1648,7 +1678,7 @@ sheet.onclick=e=>{
   if(a==='calback'){if(calReturn==='home')return show('');return show('stats')}
   if(a==='sel')sel=+v;
   if(a==='cm'){calM+=+v;const n=new Date();sel=new Date(n.getFullYear(),n.getMonth()+calM,1).getTime()}
-  if(a==='add'){const t=$('#new').value.trim();if(!t)return;if(!tasks.includes(t))tasks.push(t);store('tasks',tasks)}
+  if(a==='add'){const t=$('#new').value.trim();if(!t){toast('请输入待办名称');return}if(tasks.includes(t)){toast('已经有同名待办');return}tasks.push(t);store('tasks',tasks);toast('已添加待办');return show('')}
   if(a==='noise'){v?noise(v):stopNoise()}
   if(a==='range'){range=v;off=0}
   if(a==='del'){if(armed===v){logs=logs.filter(r=>r.id!==v);store('logs',logs);armed='';toast('已删除记录')}else armed=v}
@@ -1660,6 +1690,15 @@ sheet.onclick=e=>{
   show(view);
 };
 
+
+$('#sheetBackdrop').onclick=()=>{show('')};
+sheet.onkeydown=e=>{
+  if(e.key==='Enter'&&e.target.id==='new'){
+    e.preventDefault();
+    const btn=sheet.querySelector('[data-a="add"]');
+    if(btn)btn.click();
+  }
+};
 sheet.oninput=e=>{if(e.target.id==='vol'){vol=+e.target.value;store('vol',vol);if(gain)gain.gain.value=vol}};
 sheet.onchange=async e=>{
   const t=e.target;
